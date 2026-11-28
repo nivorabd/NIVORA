@@ -1,827 +1,2300 @@
-
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071329">
-<title>NIVORA Digital Sound Studio Master</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>NIVORA Cinematic Waz Video & Digital Sound Studio</title>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #060913;
+      --bg-surface: #0d1326;
+      --bg-elevated: #141c36;
+      --bg-input: #090e1d;
+      --text-primary: #f5f7ff;
+      --text-secondary: #a8b4d6;
+      --text-muted: #7582a8;
+      --accent-navy: #1d3f8f;
+      --accent-purple: #7c3aed;
+      --accent-purple-bright: #9f67ff;
+      --accent-cyan: #22d3ee;
+      --border-subtle: rgba(159, 103, 255, 0.22);
+      --border-strong: rgba(159, 103, 255, 0.45);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
 
-<!-- MP3 Encoder -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+    html[data-theme="light"] {
+      --bg-main: #f3f5fc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eef2ff;
+      --bg-input: #f8faff;
+      --text-primary: #0b132b;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-subtle: rgba(29, 63, 143, 0.16);
+      --border-strong: rgba(124, 58, 237, 0.38);
+      --shadow-card: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
 
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(135deg,#050d1d,#10213e,#160e32);color:#f5f8ff;font-family:Arial,"Noto Sans Bengali",sans-serif}
-header{position:sticky;top:0;z-index:5;text-align:center;padding:18px 10px;background:#08152bf2;border-bottom:1px solid #344b70}
-header h1{font-size:20px;color:#80bdff;margin:0}
-header p{font-size:12px;color:#b0bfd8;margin:7px 0 0}
-main{max-width:850px;margin:auto;padding:13px}
-.card{background:linear-gradient(145deg,#142747,#0b1930);border:1px solid #2b4268;border-radius:17px;padding:16px;margin:13px 0;box-shadow:0 8px 25px #0003}
-h2{font-size:17px;color:#a8d0ff;margin:0 0 14px}
-.timer{text-align:center;font-size:clamp(42px,12vw,68px);font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;color:#66edc1;padding:12px 0;text-shadow:0 0 20px #19c99555}
-.status{text-align:center;color:#b2c1d8;font-size:13px;margin-bottom:13px}
-canvas{width:100%;height:100px;background:#061329;border:1px solid #294263;border-radius:10px}
-.buttons{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:13px}
-button,.filebtn{border:0;border-radius:11px;padding:12px 15px;font-size:14px;font-weight:bold;color:white;background:linear-gradient(120deg,#398cff,#9164ff);cursor:pointer}
-button:disabled{opacity:.4;cursor:not-allowed}
-.green{background:linear-gradient(120deg,#0fbe8c,#08796b)}
-.red{background:linear-gradient(120deg,#ff526b,#c52c50)}
-.gray{background:#344966}
-.preset{background:#263f65}
-input[type=file]{display:none}
-.filebtn{display:inline-block;text-align:center}
-label{display:block;color:#d8e5fa;font-size:13px;margin:13px 0}
-input[type=range]{width:100%;accent-color:#62aaff}
-input[type=checkbox]{accent-color:#55aaff}
-select{width:100%;background:#09172e;color:white;border:1px solid #405778;border-radius:9px;padding:10px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.value{color:#69e7bd;font-weight:bold}
-.note{font-size:12px;color:#aabbd5;line-height:1.7}
-audio{width:100%;margin-top:12px}
-#message{text-align:center;color:#75e8c2;font-size:13px;min-height:22px;margin-top:12px}
-.progress{height:7px;background:#263b5b;border-radius:10px;overflow:hidden;margin-top:12px}
-#progressBar{height:100%;width:0;background:linear-gradient(90deg,#24d6a2,#488fff);transition:width .2s}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.card{padding:13px}button,.filebtn{padding:11px 12px}}
-</style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background: radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.18), transparent 45%),
+                  radial-gradient(circle at 85% 10%, rgba(29, 63, 143, 0.24), transparent 45%),
+                  var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(13, 19, 38, 0.95), rgba(29, 63, 143, 0.42));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    html[data-theme="light"] .topbar {
+      background: linear-gradient(135deg, #ffffff, #e9efff);
+    }
+
+    .brand-title {
+      font-size: clamp(1.15rem, 2.4vw, 1.65rem);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-navy), var(--accent-purple));
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .dot.ok { background: var(--success); }
+    .dot.err { background: var(--danger); }
+
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .tabs-nav { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .tabs-nav { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 12px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-navy), var(--accent-purple));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 { grid-template-columns: 1.15fr 0.85fr; }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .rec-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-cyan);
+    }
+
+    .rec-clock.recording {
+      border-color: var(--danger);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.16);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      min-height: 44px;
+    }
+
+    textarea { min-height: 88px; resize: vertical; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-purple-bright); cursor: pointer; height: 26px; }
+
+    .range-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; }
+    .range-val { font-weight: 700; color: var(--accent-purple-bright); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+    button.btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.btn-primary { background: linear-gradient(135deg, var(--accent-navy), var(--accent-purple)); border-color: transparent; color: #fff; }
+    button.btn-danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    html[data-theme="light"] button.btn-danger { color: #991b1b; }
+    button.btn-success { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; }
+    html[data-theme="light"] button.btn-success { color: #065f46; }
+
+    .stage-box {
+      position: relative;
+      background: #040711;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-box.ratio-9-16 { aspect-ratio: 9 / 16; max-width: 360px; margin: 0 auto; }
+    .stage-box.ratio-1-1 { aspect-ratio: 1 / 1; max-width: 420px; margin: 0 auto; }
+    .stage-canvas { width: 100%; height: 100%; display: block; }
+
+    .speaker-thumb {
+      max-height: 160px;
+      max-width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      object-fit: cover;
+      margin-top: 8px;
+      display: none;
+    }
+    .speaker-thumb.visible { display: block; }
+
+    .progress-wrap {
+      margin-top: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-navy), var(--accent-purple-bright), var(--accent-cyan));
+      transition: width 0.2s ease;
+    }
+
+    .status-line { font-size: 0.84rem; color: var(--text-secondary); margin-top: 6px; min-height: 20px; }
+
+    .alert {
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      border: 1px solid transparent;
+    }
+
+    .alert-info { background: rgba(29, 63, 143, 0.22); border-color: rgba(159, 103, 255, 0.35); }
+    .alert-warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); }
+    .alert-error { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+    html[data-theme="light"] .alert-error { color: #7f1d1d; }
+
+    .capability-note {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border-left: 3px solid var(--accent-purple-bright);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+    }
+
+    .visualizer-canvas {
+      width: 100%;
+      height: 165px;
+      background: #050814;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: block;
+    }
+
+    .eq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 640px) { .eq-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .ad-section {
+      margin: 22px 0;
+      padding: 14px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .ad-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .banner-320-slot {
+      width: 320px;
+      min-height: 50px;
+      max-width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sponsored-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent-navy), var(--accent-purple));
+      color: #ffffff !important;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      min-height: 44px;
+    }
+
+    .subtitle-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding: 18px 8px 28px;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+  </style>
 </head>
-
 <body>
-<header>
-<h1>🎙️ NIVORA DIGITAL SOUND STUDIO</h1>
-<p>Conference Voice • Digital Mastering • Noise Control • MP3 Export</p>
-</header>
-
-<main>
-
-<section class="card">
-<h2>🎙️ Professional Recording</h2>
-<div class="timer" id="timer">00:00:00</div>
-<div class="status" id="status">রেকর্ডিংয়ের জন্য প্রস্তুত</div>
-<canvas id="visualizer" width="900" height="150"></canvas>
-
-<div class="buttons">
-<button class="green" id="startBtn">● রেকর্ড শুরু</button>
-<button class="gray" id="pauseBtn" disabled>Ⅱ Pause</button>
-<button class="gray" id="resumeBtn" disabled>▶ Resume</button>
-<button class="red" id="stopBtn" disabled>■ Stop</button>
-</div>
-
-<label>
-<input type="checkbox" id="monitor">
- রেকর্ডিং চলাকালে প্রসেস করা মাইক স্পিকারে শুনব
-</label>
-<p class="note">টাইমার সীমাহীন। ১০ মিনিট, ৩০ মিনিট বা ১ ঘণ্টায় নিজে থেকে রেকর্ডিং বন্ধ হবে না। Stop চাপলে রেকর্ডিং শেষ হবে। Monitor ব্যবহার করলে হেডফোন ব্যবহার করুন, নইলে মাইকে ফিডব্যাক হতে পারে।</p>
-</section>
-
-<section class="card">
-<h2>🏛️ Conference Sound Presets</h2>
-<div class="buttons">
-<button class="preset" data-preset="conference">International Conference</button>
-<button class="preset" data-preset="waz">Waz / Tafsir Mahfil</button>
-<button class="preset" data-preset="clean">Clear Studio Voice</button>
-<button class="gray" data-preset="reset">Reset</button>
-</div>
-</section>
-
-<section class="card">
-<h2>🎚️ Digital Voice Mastering</h2>
-<div class="grid">
-
-<label>Output Volume <span class="value" id="volumeVal">110%</span>
-<input id="volume" type="range" min="70" max="160" value="110">
-</label>
-
-<label>Bass <span class="value" id="bassVal">+3 dB</span>
-<input id="bass" type="range" min="-10" max="12" value="3">
-</label>
-
-<label>Voice Clarity <span class="value" id="clarityVal">+4 dB</span>
-<input id="clarity" type="range" min="-10" max="12" value="4">
-</label>
-
-<label>Treble <span class="value" id="trebleVal">+2 dB</span>
-<input id="treble" type="range" min="-10" max="12" value="2">
-</label>
-
-<label>Light Echo <span class="value" id="echoVal">8%</span>
-<input id="echo" type="range" min="0" max="30" value="8">
-</label>
-
-<label>Hall Reverb <span class="value" id="reverbVal">12%</span>
-<input id="reverb" type="range" min="0" max="30" value="12">
-</label>
-
-<label>Compression <span class="value" id="compressionVal">5</span>
-<input id="compression" type="range" min="2" max="10" value="5">
-</label>
-
-<label>Noise Control
-<select id="noise">
-<option value="on" selected>Enabled</option>
-<option value="off">Disabled</option>
-</select>
-</label>
-
-</div>
-<p class="note">Voice Clarity কণ্ঠকে সামনে আনে। Compression নিচু ও উঁচু আওয়াজের পার্থক্য নিয়ন্ত্রণ করে। Final Loudness Normalization আউটপুটের সর্বোচ্চ শব্দের মাত্রা ঠিক করে। অতিরিক্ত ভলিউম বা Echo ব্যবহার করলে শব্দ বিকৃত হতে পারে।</p>
-</section>
-
-<section class="card">
-<h2>📁 Upload Audio for Enhancement</h2>
-<label class="filebtn">অডিও ফাইল নির্বাচন করুন
-<input type="file" id="audioFile" accept="audio/*">
-</label>
-<audio id="inputPreview" controls></audio>
-<p class="note">MP3, WAV, M4A, AAC, OGG বা ব্রাউজার-সমর্থিত অডিও ফাইল আপলোড করুন। কোনো ফাইল ব্রাউজারে Decode না হলে সেটি প্রসেস করা যাবে না।</p>
-</section>
-
-<section class="card">
-<h2>✨ Final Enhancement & Noise Removal</h2>
-<div class="buttons">
-<button class="green" id="processBtn">Enhance + Noise Remove</button>
-</div>
-<div class="progress"><div id="progressBar"></div></div>
-<audio id="finalPreview" controls></audio>
-<div class="buttons">
-<button class="green" id="downloadBtn" disabled>⬇ Download MP3</button>
-</div>
-<div id="message"></div>
-</section>
-
-</main>
-
-<script>
-"use strict";
-
-const $=id=>document.getElementById(id);
-
-let micStream=null;
-let micContext=null;
-let micSource=null;
-let micAnalyser=null;
-let liveNodes=null;
-let recorder=null;
-let chunks=[];
-let recordingBlob=null;
-let uploadedBuffer=null;
-let finalBuffer=null;
-let recordingTimer=null;
-let elapsed=0;
-let timerStart=0;
-let timerPaused=false;
-let raf=null;
-let previewUrl=null;
-let finalUrl=null;
-let activeSource="";
-
-const canvas=$("visualizer");
-const cx=canvas.getContext("2d");
-
-function say(text,error=false){
- $("message").textContent=text;
- $("message").style.color=error?"#ff8291":"#75e8c2";
-}
-
-function setProgress(n){
- $("progressBar").style.width=Math.max(0,Math.min(100,n))+"%";
-}
-
-function clockFormat(s){
- s=Math.max(0,Math.floor(s));
- return [Math.floor(s/3600),Math.floor((s%3600)/60),s%60]
- .map(x=>String(x).padStart(2,"0")).join(":");
-}
-
-/* Unlimited count-up timer */
-function tick(){
- const t=elapsed+(timerPaused?0:(performance.now()-timerStart)/1000);
- $("timer").textContent=clockFormat(t);
-}
-function startClock(){
- elapsed=0;
- timerPaused=false;
- timerStart=performance.now();
- clearInterval(recordingTimer);
- recordingTimer=setInterval(tick,200);
- tick();
-}
-function pauseClock(){
- if(timerPaused)return;
- elapsed+=(performance.now()-timerStart)/1000;
- timerPaused=true;
- tick();
-}
-function resumeClock(){
- if(!timerPaused)return;
- timerStart=performance.now();
- timerPaused=false;
- tick();
-}
-function stopClock(){
- if(!timerPaused)elapsed+=(performance.now()-timerStart)/1000;
- timerPaused=true;
- clearInterval(recordingTimer);
- recordingTimer=null;
- tick();
-}
-
-/* Reverb impulse */
-function impulse(ctx,seconds=1.5,decay=3.5){
- const len=Math.floor(ctx.sampleRate*seconds);
- const b=ctx.createBuffer(2,len,ctx.sampleRate);
- for(let c=0;c<2;c++){
-  const d=b.getChannelData(c);
-  for(let i=0;i<len;i++){
-   d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);
-  }
- }
- return b;
-}
-
-/* Build live monitoring effects */
-function buildLiveChain(ctx,input){
- const hp=ctx.createBiquadFilter();
- hp.type="highpass";
- hp.frequency.value=85;
-
- const low=ctx.createBiquadFilter();
- low.type="lowshelf";
- low.frequency.value=150;
-
- const clarity=ctx.createBiquadFilter();
- clarity.type="peaking";
- clarity.frequency.value=3000;
- clarity.Q.value=0.9;
-
- const high=ctx.createBiquadFilter();
- high.type="highshelf";
- high.frequency.value=7500;
-
- const comp=ctx.createDynamicsCompressor();
- comp.threshold.value=-24;
- comp.knee.value=20;
- comp.ratio.value=5;
- comp.attack.value=0.008;
- comp.release.value=0.22;
-
- const gain=ctx.createGain();
-
- const delay=ctx.createDelay(0.8);
- delay.delayTime.value=0.20;
- const feedback=ctx.createGain();
- feedback.gain.value=0.08;
- const echo=ctx.createGain();
- echo.gain.value=0.08;
-
- const convolver=ctx.createConvolver();
- convolver.buffer=impulse(ctx,1.5,3.5);
- const reverb=ctx.createGain();
- reverb.gain.value=0.12;
-
- input.connect(hp);
- hp.connect(low);
- low.connect(clarity);
- clarity.connect(high);
- high.connect(comp);
- comp.connect(gain);
-
- comp.connect(delay);
- delay.connect(feedback);
- feedback.connect(delay);
- delay.connect(echo);
- echo.connect(gain);
-
- comp.connect(convolver);
- convolver.connect(reverb);
- reverb.connect(gain);
-
- return {hp,low,clarity,high,comp,gain,delay,feedback,echo,convolver,reverb};
-}
-
-function updateLive(){
- if(!liveNodes||!micContext)return;
- const n=liveNodes;
- const now=micContext.currentTime;
-
- n.gain.gain.setTargetAtTime(Number($("volume").value)/100,now,.04);
- n.low.gain.setTargetAtTime(Number($("bass").value),now,.04);
- n.clarity.gain.setTargetAtTime(Number($("clarity").value),now,.04);
- n.high.gain.setTargetAtTime(Number($("treble").value),now,.04);
- n.echo.gain.setTargetAtTime(Number($("echo").value)/100,now,.04);
- n.feedback.gain.setTargetAtTime(Math.min(.17,Number($("echo").value)/100*.35),now,.04);
- n.reverb.gain.setTargetAtTime(Number($("reverb").value)/100,now,.04);
- n.comp.ratio.setTargetAtTime(Number($("compression").value),now,.04);
- updateLabels();
-}
-
-function updateLabels(){
- $("volumeVal").textContent=$("volume").value+"%";
- $("bassVal").textContent=Number($("bass").value)>0?"+"+$("bass").value+" dB":$("bass").value+" dB";
- $("clarityVal").textContent=Number($("clarity").value)>0?"+"+$("clarity").value+" dB":$("clarity").value+" dB";
- $("trebleVal").textContent=Number($("treble").value)>0?"+"+$("treble").value+" dB":$("treble").value+" dB";
- $("echoVal").textContent=$("echo").value+"%";
- $("reverbVal").textContent=$("reverb").value+"%";
- $("compressionVal").textContent=$("compression").value;
-}
-
-["volume","bass","clarity","treble","echo","reverb","compression"].forEach(id=>{
- $(id).addEventListener("input",updateLive);
-});
-
-const presets={
- conference:{volume:110,bass:3,clarity:4,treble:2,echo:8,reverb:12,compression:5},
- waz:{volume:115,bass:2,clarity:5,treble:2,echo:6,reverb:10,compression:6},
- clean:{volume:110,bass:1,clarity:5,treble:2,echo:2,reverb:3,compression:5},
- reset:{volume:100,bass:0,clarity:0,treble:0,echo:0,reverb:0,compression:4}
-};
-
-document.querySelectorAll("[data-preset]").forEach(b=>{
- b.addEventListener("click",()=>{
-  const p=presets[b.dataset.preset];
-  Object.keys(p).forEach(k=>$(k).value=p[k]);
-  updateLive();
-  say("সাউন্ড প্রিসেট পরিবর্তন করা হয়েছে।");
- });
-});
-
-function visualizer(){
- if(!micAnalyser)return;
- const data=new Uint8Array(micAnalyser.fftSize);
- function draw(){
-  if(!micAnalyser)return;
-  raf=requestAnimationFrame(draw);
-  micAnalyser.getByteTimeDomainData(data);
-  cx.clearRect(0,0,canvas.width,canvas.height);
-  cx.beginPath();
-  cx.lineWidth=3;
-  cx.strokeStyle="#55baff";
-  for(let i=0;i<data.length;i++){
-   const x=i*canvas.width/data.length;
-   const y=data[i]/255*canvas.height;
-   if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y);
-  }
-  cx.stroke();
- }
- draw();
-}
-
-async function startRecording(){
- try{
-  $("startBtn").disabled=true;
-  $("status").textContent="মাইক্রোফোন চালু হচ্ছে...";
-
-  if(!navigator.mediaDevices?.getUserMedia){
-   throw new Error("মাইক্রোফোনের জন্য HTTPS ওয়েবসাইট প্রয়োজন।");
-  }
-
-  micStream=await navigator.mediaDevices.getUserMedia({
-   audio:{
-    channelCount:1,
-    echoCancellation:false,
-    noiseSuppression:$("noise").value==="on",
-    autoGainControl:false
-   }
-  });
-
-  micContext=new (window.AudioContext||window.webkitAudioContext)();
-  await micContext.resume();
-
-  micSource=micContext.createMediaStreamSource(micStream);
-  liveNodes=buildLiveChain(micContext,micSource);
-
-  micAnalyser=micContext.createAnalyser();
-  micAnalyser.fftSize=2048;
-  liveNodes.gain.connect(micAnalyser);
-
-  if($("monitor").checked){
-   liveNodes.gain.connect(micContext.destination);
-  }
-
-  /* Record clean original mic audio.
-     Final processing is performed once after Stop. */
-  chunks=[];
-  recordingBlob=null;
-  uploadedBuffer=null;
-  finalBuffer=null;
-  activeSource="recording";
-  $("downloadBtn").disabled=true;
-  $("finalPreview").removeAttribute("src");
-
-  let opts={};
-  if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus")){
-   opts.mimeType="audio/webm;codecs=opus";
-  }else if(MediaRecorder.isTypeSupported("audio/ogg;codecs=opus")){
-   opts.mimeType="audio/ogg;codecs=opus";
-  }
-
-  recorder=new MediaRecorder(micStream,opts);
-
-  recorder.ondataavailable=e=>{
-   if(e.data&&e.data.size)chunks.push(e.data);
-  };
-
-  recorder.onerror=()=>{
-   say("রেকর্ডিংয়ে সমস্যা হয়েছে।",true);
-  };
-
-  recorder.onstop=()=>{
-   recordingBlob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
-   if(previewUrl)URL.revokeObjectURL(previewUrl);
-   previewUrl=URL.createObjectURL(recordingBlob);
-   $("inputPreview").src=previewUrl;
-   $("status").textContent="রেকর্ডিং শেষ। এখন Enhance + Noise Remove করুন।";
-   $("startBtn").disabled=false;
-   $("processBtn").disabled=false;
-   say("রেকর্ডিং সংরক্ষিত হয়েছে। এখন Final Processing করুন।");
-  };
-
-  recorder.start(1000);
-  startClock();
-  visualizer();
-
-  $("pauseBtn").disabled=false;
-  $("resumeBtn").disabled=true;
-  $("stopBtn").disabled=false;
-  $("status").textContent="🔴 রেকর্ডিং চলছে...";
-  say("রেকর্ডিং চলছে। সময়ের কোনো নির্দিষ্ট সীমা নেই।");
-
- }catch(e){
-  $("startBtn").disabled=false;
-  $("status").textContent="রেকর্ডিং শুরু করা যায়নি";
-  say(e.message||"মাইক্রোফোন চালু করা যায়নি।",true);
-  cleanupLive();
- }
-}
-
-function pauseRecording(){
- if(!recorder||recorder.state!=="recording")return;
- recorder.pause();
- pauseClock();
- $("pauseBtn").disabled=true;
- $("resumeBtn").disabled=false;
- $("status").textContent="⏸ রেকর্ডিং Pause";
-}
-function resumeRecording(){
- if(!recorder||recorder.state!=="paused")return;
- recorder.resume();
- resumeClock();
- $("pauseBtn").disabled=false;
- $("resumeBtn").disabled=true;
- $("status").textContent="🔴 রেকর্ডিং চলছে...";
-}
-function stopRecording(){
- if(!recorder||recorder.state==="inactive")return;
- stopClock();
- $("status").textContent="রেকর্ডিং সংরক্ষণ হচ্ছে...";
- recorder.stop();
- cleanupLive();
- $("pauseBtn").disabled=true;
- $("resumeBtn").disabled=true;
- $("stopBtn").disabled=true;
- $("startBtn").disabled=false;
-}
-
-function cleanupLive(){
- if(micStream){
-  micStream.getTracks().forEach(t=>t.stop());
-  micStream=null;
- }
- if(raf)cancelAnimationFrame(raf);
- micAnalyser=null;
- liveNodes=null;
- if(micContext){
-  const old=micContext;
-  micContext=null;
-  old.close().catch(()=>{});
- }
-}
-
-/* Load audio file */
-async function decodeBlob(blob){
- const ac=new (window.AudioContext||window.webkitAudioContext)();
- try{
-  return await ac.decodeAudioData(await blob.arrayBuffer());
- }finally{
-  await ac.close();
- }
-}
-
-$("audioFile").addEventListener("change",async e=>{
- const file=e.target.files[0];
- if(!file)return;
- try{
-  say("ফাইল যাচাই ও লোড হচ্ছে...");
-  uploadedBuffer=await decodeBlob(file);
-  recordingBlob=null;
-  activeSource="upload";
-  finalBuffer=null;
-  $("downloadBtn").disabled=true;
-  $("inputPreview").src=URL.createObjectURL(file);
-  $("finalPreview").removeAttribute("src");
-  say("ফাইল সফলভাবে Decode হয়েছে। Enhance করতে পারবেন।");
- }catch(err){
-  say("ফাইলটি ব্রাউজারে খোলা যাচ্ছে না। অন্য ফরম্যাটের অডিও চেষ্টা করুন।",true);
- }
-});
-
-/* Choose one source for both recording and upload */
-async function obtainInput(){
- if(activeSource==="recording"&&recordingBlob){
-  return await decodeBlob(recordingBlob);
- }
- if(activeSource==="upload"&&uploadedBuffer){
-  return uploadedBuffer;
- }
- throw new Error("প্রথমে রেকর্ডিং করুন অথবা অডিও ফাইল আপলোড করুন।");
-}
-
-/* Final offline mastering engine */
-async function masterAudio(input){
- const sampleRate=input.sampleRate>48000?48000:input.sampleRate;
- const channels=Math.min(2,input.numberOfChannels);
- const tailSeconds=2.5;
- const outputLength=Math.ceil(input.duration*sampleRate)+Math.ceil(tailSeconds*sampleRate);
-
- const offline=new OfflineAudioContext(channels,outputLength,sampleRate);
-
- const source=offline.createBufferSource();
- source.buffer=input;
-
- const hp=offline.createBiquadFilter();
- hp.type="highpass";
- hp.frequency.value=75;
-
- const low=offline.createBiquadFilter();
- low.type="lowshelf";
- low.frequency.value=140;
- low.gain.value=Number($("bass").value);
-
- const clarity=offline.createBiquadFilter();
- clarity.type="peaking";
- clarity.frequency.value=3000;
- clarity.Q.value=.9;
- clarity.gain.value=Number($("clarity").value);
-
- const high=offline.createBiquadFilter();
- high.type="highshelf";
- high.frequency.value=7500;
- high.gain.value=Number($("treble").value);
-
- const comp=offline.createDynamicsCompressor();
- comp.threshold.value=-24;
- comp.knee.value=18;
- comp.ratio.value=Number($("compression").value);
- comp.attack.value=.008;
- comp.release.value=.22;
-
- const master=offline.createGain();
- master.gain.value=Number($("volume").value)/100;
-
- const delay=offline.createDelay(.8);
- delay.delayTime.value=.20;
- const feedback=offline.createGain();
- feedback.gain.value=Math.min(.17,Number($("echo").value)/100*.35);
- const echo=offline.createGain();
- echo.gain.value=Number($("echo").value)/100;
-
- const convolver=offline.createConvolver();
- convolver.buffer=impulse(offline,1.5,3.5);
- const reverb=offline.createGain();
- reverb.gain.value=Number($("reverb").value)/100;
-
- source.connect(hp);
- hp.connect(low);
- low.connect(clarity);
- clarity.connect(high);
- high.connect(comp);
-
- comp.connect(master);
- master.connect(offline.destination);
-
- comp.connect(delay);
- delay.connect(feedback);
- feedback.connect(delay);
- delay.connect(echo);
- echo.connect(master);
-
- comp.connect(convolver);
- convolver.connect(reverb);
- reverb.connect(master);
-
- source.start(0);
- const rendered=await offline.startRendering();
-
- /* Gentle noise gate for low-level background noise */
- if($("noise").value==="on"){
-  noiseGate(rendered);
- }
-
- /* Normalize peaks safely to -1 dBFS */
- normalizeAudio(rendered,-1);
-
- return rendered;
-}
-
-/* Soft gate with gradual gain movement */
-function noiseGate(buffer){
- const threshold=.004;
- const floor=.18;
- for(let c=0;c<buffer.numberOfChannels;c++){
-  const d=buffer.getChannelData(c);
-  let gain=1;
-  for(let i=0;i<d.length;i++){
-   const target=Math.abs(d[i])<threshold?floor:1;
-   gain+=(target-gain)*.003;
-   d[i]*=gain;
-  }
- }
-}
-
-/* Loudness/peak normalization */
-function normalizeAudio(buffer,targetDb){
- let peak=0;
- for(let c=0;c<buffer.numberOfChannels;c++){
-  const d=buffer.getChannelData(c);
-  for(let i=0;i<d.length;i++){
-   const a=Math.abs(d[i]);
-   if(a>peak)peak=a;
-  }
- }
- if(peak===0)return;
- const target=Math.pow(10,targetDb/20);
- const gain=Math.min(target/peak,4);
- for(let c=0;c<buffer.numberOfChannels;c++){
-  const d=buffer.getChannelData(c);
-  for(let i=0;i<d.length;i++)d[i]*=gain;
- }
-}
-
-async function processAudio(){
- try{
-  $("processBtn").disabled=true;
-  $("downloadBtn").disabled=true;
-  setProgress(10);
-  say("অডিও যাচাই করা হচ্ছে...");
-
-  const input=await obtainInput();
-  setProgress(25);
-  say("Voice EQ ও Conference Sound তৈরি হচ্ছে...");
-
-  finalBuffer=await masterAudio(input);
-  setProgress(85);
-
-  const wav=bufferToWav(finalBuffer);
-  if(finalUrl)URL.revokeObjectURL(finalUrl);
-  finalUrl=URL.createObjectURL(wav);
-  $("finalPreview").src=finalUrl;
-
-  setProgress(100);
-  $("downloadBtn").disabled=false;
-  say("Enhancement সম্পন্ন। Final Audio প্রস্তুত।");
-  $("status").textContent="Final Audio প্রস্তুত। MP3 ডাউনলোড করুন।";
-
- }catch(e){
-  finalBuffer=null;
-  $("downloadBtn").disabled=true;
-  say(e.message||"অডিও প্রসেস করা যায়নি।",true);
- }finally{
-  $("processBtn").disabled=false;
- }
-}
-
-/* WAV preview */
-function bufferToWav(buffer){
- const channels=buffer.numberOfChannels;
- const length=buffer.length;
- const bytes=length*channels*2;
- const ab=new ArrayBuffer(44+bytes);
- const view=new DataView(ab);
- const write=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i));};
-
- write(0,"RIFF");
- view.setUint32(4,36+bytes,true);
- write(8,"WAVE");
- write(12,"fmt ");
- view.setUint32(16,16,true);
- view.setUint16(20,1,true);
- view.setUint16(22,channels,true);
- view.setUint32(24,buffer.sampleRate,true);
- view.setUint32(28,buffer.sampleRate*channels*2,true);
- view.setUint16(32,channels*2,true);
- view.setUint16(34,16,true);
- write(36,"data");
- view.setUint32(40,bytes,true);
-
- const data=[];
- for(let c=0;c<channels;c++)data.push(buffer.getChannelData(c));
- let offset=44;
- for(let i=0;i<length;i++){
-  for(let c=0;c<channels;c++){
-   const s=Math.max(-1,Math.min(1,data[c][i]));
-   view.setInt16(offset,s<0?s*32768:s*32767,true);
-   offset+=2;
-  }
- }
- return new Blob([ab],{type:"audio/wav"});
-}
-
-function toInt16(data){
- const out=new Int16Array(data.length);
- for(let i=0;i<data.length;i++){
-  const s=Math.max(-1,Math.min(1,data[i]));
-  out[i]=s<0?s*32768:s*32767;
- }
- return out;
-}
-
-/* MP3 Export */
-async function downloadMP3(){
- try{
-  if(!finalBuffer)throw new Error("প্রথমে Enhance + Noise Remove করুন।");
-  const encoderLib=window.lamejs;
-  if(!encoderLib||!encoderLib.Mp3Encoder){
-   throw new Error("MP3 Encoder লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
-  }
-
-  $("downloadBtn").disabled=true;
-  say("MP3 তৈরি হচ্ছে...");
-  setProgress(5);
-
-  let buffer=finalBuffer;
-
-  /* Resample if source rate exceeds MP3 encoder range */
-  if(buffer.sampleRate>48000){
-   const rate=48000;
-   const ch=Math.min(2,buffer.numberOfChannels);
-   const off=new OfflineAudioContext(ch,Math.ceil(buffer.duration*rate),rate);
-   const src=off.createBufferSource();
-   src.buffer=buffer;
-   src.connect(off.destination);
-   src.start(0);
-   buffer=await off.startRendering();
-  }
-
-  const channels=Math.min(2,buffer.numberOfChannels);
-  const rate=buffer.sampleRate;
-  const encoder=new encoderLib.Mp3Encoder(channels,rate,192);
-
-  const left=toInt16(buffer.getChannelData(0));
-  const right=channels===2?toInt16(buffer.getChannelData(1)):null;
-  const parts=[];
-  const block=1152;
-
-  for(let i=0;i<left.length;i+=block){
-   const l=left.subarray(i,i+block);
-   const r=right?right.subarray(i,i+block):undefined;
-   const encoded=channels===2?encoder.encodeBuffer(l,r):encoder.encodeBuffer(l);
-   if(encoded.length)parts.push(new Uint8Array(encoded));
-   if(i%(block*100)===0){
-    setProgress(5+Math.round(i/left.length*90));
-    await new Promise(resolve=>setTimeout(resolve,0));
-   }
-  }
-
-  const end=encoder.flush();
-  if(end.length)parts.push(new Uint8Array(end));
-
-  const mp3=new Blob(parts,{type:"audio/mpeg"});
-  if(mp3.size===0)throw new Error("MP3 ফাইল তৈরি হয়নি। আবার চেষ্টা করুন।");
-
-  const url=URL.createObjectURL(mp3);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download="NIVORA-Digital-Conference-Sound.mp3";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-  setProgress(100);
-  say("MP3 ফাইল তৈরি হয়েছে। ডাউনলোড শুরু হয়েছে।");
-
- }catch(e){
-  say(e.message||"MP3 ডাউনলোড ব্যর্থ হয়েছে।",true);
- }finally{
-  $("downloadBtn").disabled=!finalBuffer;
- }
-}
-
-$("startBtn").addEventListener("click",startRecording);
-$("pauseBtn").addEventListener("click",pauseRecording);
-$("resumeBtn").addEventListener("click",resumeRecording);
-$("stopBtn").addEventListener("click",stopRecording);
-$("processBtn").addEventListener("click",processAudio);
-$("downloadBtn").addEventListener("click",downloadMP3);
-
-window.addEventListener("beforeunload",()=>{
- clearInterval(recordingTimer);
- if(micStream)micStream.getTracks().forEach(t=>t.stop());
- if(raf)cancelAnimationFrame(raf);
- if(micContext)micContext.close().catch(()=>{});
-});
-
-updateLabels();
-</script>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <div class="brand-title">
+          <span>NIVORA Studio</span>
+          <span class="brand-badge">NIVORA WORLD</span>
+        </div>
+        <div class="brand-sub" id="uiSubtitle">Cinematic Waz Video Studio, Ad Creator, PA Sound System &amp; Voice Studio</div>
+      </div>
+
+      <div class="header-controls">
+        <div class="pill-status" id="workerHealthPill">
+          <span class="dot" id="workerHealthDot"></span>
+          <span id="workerHealthText">Worker: Checking...</span>
+        </div>
+        <button type="button" class="btn" id="langToggleBtn">English</button>
+        <button type="button" class="btn" id="themeToggleBtn">Light Mode</button>
+      </div>
+    </header>
+
+    <nav class="tabs-nav" role="tablist" aria-label="Studio Sections">
+      <button type="button" class="tab-btn active" data-tab="wazTab" role="tab" aria-selected="true" id="tabBtnWaz">
+        <span>🎬</span> <span id="tabWazLabel">Waz Video Studio</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="adCreatorTab" role="tab" aria-selected="false" id="tabBtnAdCreator">
+        <span>📢</span> <span id="tabAdCreatorLabel">ভিডিও বিজ্ঞাপন নির্মাতা</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="soundTab" role="tab" aria-selected="false" id="tabBtnSound">
+        <span>🎙️</span> <span id="tabSoundLabel">PA Sound System</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="voiceTab" role="tab" aria-selected="false" id="tabBtnVoice">
+        <span>🔊</span> <span id="tabVoiceLabel">Text-to-Voice Studio</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="aiTab" role="tab" aria-selected="false" id="tabBtnAi">
+        <span>✨</span> <span id="tabAiLabel">AI সাবটাইটেল ও স্ট্যাটাস</span>
+      </button>
+    </nav>
+
+    <!-- B. Banner Ad — 320x50 -->
+    <section class="ad-section" aria-label="Banner Advertisement">
+      <span class="ad-label">Advertisement • 320×50</span>
+      <div class="banner-320-slot" id="adsterraBanner320">
+        <script type="text/javascript">
+          atOptions = {
+            'key' : 'a5d02f8d03c4bd8907626a78422157d9',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script type="text/javascript" src="https://bicea.org/22/a5d02f8d03c4bd8907626a78422157d9"></script>
+      </div>
+    </section>
+
+    <!-- TAB 1: WAZ VIDEO STUDIO -->
+    <section id="wazTab" class="tab-panel active" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>১. বক্তার ছবি, ওয়াজ অডিও ও মাহফিল দৃশ্য সেটিংস</span>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="speakerImageInput">বক্তার ছবি আপলোড (PNG/JPG/WEBP)</label>
+              <input type="file" id="speakerImageInput" accept="image/png,image/jpeg,image/webp" />
+              <img id="speakerPreviewImg" class="speaker-thumb" alt="Speaker Preview" />
+            </div>
+
+            <div class="field">
+              <label for="wazAudioInput">ওয়াজের অডিও আপলোড (MP3/WAV/M4A)</label>
+              <input type="file" id="wazAudioInput" accept="audio/*" />
+              <audio id="wazAudioPlayer" controls style="width:100%; margin-top:8px; display:none;"></audio>
+            </div>
+          </div>
+
+          <div class="form-grid cols-3" style="margin-top:12px;">
+            <div class="field">
+              <label for="aspectRatioSelect">ভিডিও অনুপাত</label>
+              <select id="aspectRatioSelect">
+                <option value="16:9" selected>16:9 (YouTube)</option>
+                <option value="9:16">9:16 (Facebook / Reels)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="resolutionSelect">আউটপুট রেজল্যুশন</label>
+              <select id="resolutionSelect">
+                <option value="1280x720" selected>1280×720 (HD)</option>
+                <option value="1920x1080">1920×1080 (Full HD Canvas)</option>
+                <option value="854x480">854×480 (SD Fast)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="durationInput">ভিডিও দৈর্ঘ্য (Worker: 2-10s)</label>
+              <input type="number" id="durationInput" min="2" max="120" value="6" />
+            </div>
+          </div>
+
+          <div class="form-grid cols-3" style="margin-top:12px;">
+            <div class="field">
+              <label for="sceneTypeSelect">মাহফিল দৃশ্যের ধরন</label>
+              <select id="sceneTypeSelect">
+                <option value="massive_shamiyana" selected>বিশাল শামিয়ানার নিচে হাজার হাজার শ্রোতা</option>
+                <option value="led_stage">বিশাল LED স্ক্রিন, সুন্দর স্টেজ ও লাইটিং</option>
+                <option value="speaker_closeup">বক্তার ক্লোজআপ শট</option>
+                <option value="audience_reaction">শ্রোতাদের প্রতিক্রিয়া</option>
+                <option value="front_row">সামনের সারির দৃশ্য</option>
+                <option value="drone_wide">ড্রোন / ওয়াইড শট</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="cameraAngleSelect">ক্যামেরা অ্যাঙ্গেল</label>
+              <select id="cameraAngleSelect">
+                <option value="Wide Establishing Shot" selected>Wide Establishing Shot</option>
+                <option value="Medium Close-Up">Medium Close-Up</option>
+                <option value="Low Angle Stage Shot">Low Angle Stage Shot</option>
+                <option value="Elevated Crane / Drone">Elevated Crane / Drone</option>
+                <option value="Over-the-Shoulder Audience">Over-the-Shoulder Audience</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="lightingSelect">আলো ও পরিবেশ</label>
+              <select id="lightingSelect">
+                <option value="Warm Stage Spotlight & LED Glow" selected>Warm Stage Spotlight &amp; LED Glow</option>
+                <option value="Golden Evening Shamiyana Lights">Golden Evening Shamiyana Lights</option>
+                <option value="Dramatic Night Floodlights">Dramatic Night Floodlights</option>
+                <option value="Soft Broadcast Key Light">Soft Broadcast Key Light</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid cols-2" style="margin-top:12px;">
+            <div class="field">
+              <label for="motionPresetSelect">বক্তার নড়াচড়া ও অঙ্গভঙ্গি</label>
+              <select id="motionPresetSelect">
+                <option value="natural_speech" selected>স্বাভাবিক মুখ, মাথা ও অঙ্গভঙ্গি</option>
+                <option value="head_nod_emphasis">মাথা নেড়ে গুরুত্ব সহকারে বক্তব্য</option>
+                <option value="calm_sermon">শান্ত ও গম্ভীর মাহফিল উপস্থাপনা</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="runwayModelSelect">Worker /api/video মডেল</label>
+              <select id="runwayModelSelect">
+                <option value="gen4.5" selected>gen4.5</option>
+                <option value="veo3.1_fast">veo3.1_fast</option>
+                <option value="veo3.1">veo3.1</option>
+                <option value="kling3.0_standard">kling3.0_standard</option>
+                <option value="wan3">wan3</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:12px;">
+            <label for="wazPromptInput">ভিডিও প্রম্পট</label>
+            <textarea id="wazPromptInput" placeholder="দৃশ্য প্রম্পট তৈরি বা উন্নত করুন..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn" id="buildPromptBtn">🧩 প্রম্পট তৈরি</button>
+            <button type="button" class="btn btn-primary" id="enhancePromptBtn">✨ AI প্রম্পট (/api/prompt)</button>
+            <button type="button" class="btn btn-primary" id="generateRunwayVideoBtn">🎥 ভিডিও শুরু (/api/video)</button>
+            <button type="button" class="btn" id="generateSceneImageBtn">🖼️ দৃশ্যের ছবি (/api/image)</button>
+          </div>
+
+          <div class="progress-wrap"><div class="progress-bar" id="wazProgressBar"></div></div>
+          <div class="status-line" id="wazStatusText">প্রস্তুত।</div>
+          <div id="wazAlertBox"></div>
+
+          <div class="capability-note">
+            <strong>বাস্তব API সীমাবদ্ধতা:</strong> <code>/api/video</code> কেবল Text-to-Video (<code>2–10s</code>, <code>1280:720</code> / <code>720:1280</code>) চালায়। প্রকৃত Lip-sync / Talking Photo, একাধিক দৃশ্য জোড়া লাগানো এবং নির্ভুল MP4 Muxing-এর জন্য আলাদা Lip-sync/Talking-Avatar ও ভিডিও প্রসেসিং API/সার্ভিস প্রয়োজন।
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>২. লাইভ মাহফিল স্টেজ প্রিভিউ ও রেকর্ড</span></div>
+          <div class="stage-box" id="wazStageBox">
+            <canvas id="wazStageCanvas" class="stage-canvas" width="1280" height="720"></canvas>
+          </div>
+
+          <div class="field" style="margin-top:12px;">
+            <label for="liveSubtitleOverlayInput">স্ক্রিনে সাবটাইটেল লাইন</label>
+            <input type="text" id="liveSubtitleOverlayInput" placeholder="সাবটাইটেল টেক্সট লিখুন..." />
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-success" id="startStagePreviewBtn">▶️ লাইভ প্রিভিউ</button>
+            <button type="button" class="btn" id="stopStagePreviewBtn">⏹️ প্রিভিউ বন্ধ</button>
+            <button type="button" class="btn btn-primary" id="recordStageBtn">⏺️ স্টেজ রেকর্ড</button>
+            <button type="button" class="btn btn-danger" id="stopRecordStageBtn" disabled>⏹️ রেকর্ড বন্ধ</button>
+          </div>
+
+          <div id="recordedVideoResult" style="margin-top:12px;"></div>
+          <div id="runwayVideoResult" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NIVORA VIDEO ADVERTISEMENT CREATOR -->
+    <section id="adCreatorTab" class="tab-panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>NIVORA ভিডিও বিজ্ঞাপন নির্মাতা (AI Video Ad Creator)</span></div>
+
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="adBusinessName">ব্যবসা বা প্রতিষ্ঠানের নাম</label>
+              <input type="text" id="adBusinessName" placeholder="যেমন: NIVORA WORLD / ডিজিটাল জার্মান হোমিও হল" />
+            </div>
+            <div class="field">
+              <label for="adProductName">পণ্যের নাম</label>
+              <input type="text" id="adProductName" placeholder="যেমন: প্রিমিয়াম হেলথ কেয়ার প্যাকেজ" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:12px;">
+            <label for="adMessageInput">বিজ্ঞাপনের বক্তব্য</label>
+            <textarea id="adMessageInput" placeholder="বিজ্ঞাপনের মূল বার্তা বা হাইলাইট লিখুন..."></textarea>
+          </div>
+
+          <div class="form-grid cols-2" style="margin-top:12px;">
+            <div class="field">
+              <label for="adOfferPrice">অফার ও মূল্য</label>
+              <input type="text" id="adOfferPrice" placeholder="যেমন: সীমিত সময়ের বিশেষ ছাড় • মূল্য ৯৯০ টাকা" />
+            </div>
+            <div class="field">
+              <label for="adContactInfo">যোগাযোগের তথ্য</label>
+              <input type="text" id="adContactInfo" placeholder="যেমন: ০১৭XXXXXXXX • কেশবপুর, যশোর" />
+            </div>
+          </div>
+
+          <div class="form-grid cols-3" style="margin-top:12px;">
+            <div class="field">
+              <label for="adTypeSelect">বিজ্ঞাপনের ধরন</label>
+              <select id="adTypeSelect">
+                <option value="Business Advertisement" selected>Business Advertisement</option>
+                <option value="Product Promotion">Product Promotion</option>
+                <option value="Islamic Event Promotion">Islamic Event Promotion</option>
+                <option value="Waz Mahfil Announcement">Waz Mahfil Announcement</option>
+                <option value="Facebook/Reels Advertisement">Facebook/Reels Advertisement</option>
+                <option value="YouTube Advertisement">YouTube Advertisement</option>
+                <option value="Professional Brand Promotion">Professional Brand Promotion</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="adRatioSelect">ভিডিওর অনুপাত (Worker: 16:9 / 9:16)</label>
+              <select id="adRatioSelect">
+                <option value="16:9" selected>16:9 (YouTube / Landscape)</option>
+                <option value="9:16">9:16 (Facebook / Reels Portrait)</option>
+                <option value="1:1">1:1 (Square — Worker maps to 1280:720)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="adDurationInput">দৈর্ঘ্য (সেকেন্ড, Worker: 2-10s)</label>
+              <input type="number" id="adDurationInput" min="2" max="10" value="6" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:12px;">
+            <label for="adExtraNotes">অতিরিক্ত নির্দেশনা</label>
+            <textarea id="adExtraNotes" placeholder="দৃশ্য, আলো, মুড বা বিশেষ নির্দেশনা লিখুন..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn" id="buildAdPromptBtn">🧩 বিজ্ঞাপন প্রম্পট তৈরি</button>
+            <button type="button" class="btn btn-primary" id="enhanceAdPromptBtn">✨ AI প্রম্পট (/api/prompt)</button>
+            <button type="button" class="btn btn-primary" id="startAdVideoBtn">🎬 ভিডিও তৈরি (/api/video)</button>
+            <button type="button" class="btn" id="generateAdImageBtn">🖼️ পোস্টার/দৃশ্য ছবি (/api/image)</button>
+          </div>
+
+          <div class="progress-wrap"><div class="progress-bar" id="adProgressBar"></div></div>
+          <div class="status-line" id="adStatusText">প্রস্তুত।</div>
+          <div id="adAlertBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>বিজ্ঞাপন প্রম্পট ও আউটপুট</span></div>
+          <div class="field">
+            <label for="adPromptPreview">তৈরিকৃত ভিডিও প্রম্পট</label>
+            <textarea id="adPromptPreview" placeholder="এখানে বিজ্ঞাপনের প্রম্পট তৈরি হবে..."></textarea>
+          </div>
+          <div id="adVideoOutput" style="margin-top:12px;"></div>
+          <div id="adImageOutput" style="margin-top:12px;"></div>
+
+          <div class="capability-note">
+            <strong>বাস্তব API ও সীমাবদ্ধতা:</strong> বর্তমান <code>/api/video</code> (Runway) কেবল <strong>২–১০ সেকেন্ড</strong>-এর <code>1280:720</code> বা <code>720:1280</code> ভিডিও জেনারেট করে। একাধিক দৃশ্যের বিজ্ঞাপন, স্বয়ংক্রিয় বাংলা ভয়েসওভার, লোগো, লেখা, ছবি ও ব্যাকগ্রাউন্ড মিউজিক স্বয়ংক্রিয়ভাবে একসঙ্গে যুক্ত করা এই Worker-এ নেই—এগুলোর জন্য আলাদা ভিডিও কম্পোজিশন/FFmpeg বা মিডিয়া API প্রয়োজন।
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- A. Native Ad Slot -->
+    <section class="ad-section" aria-label="Native Advertisement">
+      <span class="ad-label">Sponsored • Native Advertisement</span>
+      <script async="async" data-cfasync="false" src="https://pl31898636.profitableratecpmnetwork.com/bb41f7ae7e3578b16731281e445f41f8/invoke.js"></script>
+      <div id="container-bb41f7ae7e3578b16731281e445f41f8"></div>
+    </section>
+
+    <!-- TAB 3: INTERNATIONAL CONFERENCE & MAHFIL PA SOUND SYSTEM -->
+    <section id="soundTab" class="tab-panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>১. PA Hall Sound রেকর্ডিং, প্লেব্যাক ও MP3/WAV Export</span>
+            <span class="rec-clock" id="recTimerClock">00:00:00</span>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="soundFileInput">অডিও ফাইল আপলোড (MP3, WAV, M4A, OGG)</label>
+              <input type="file" id="soundFileInput" accept="audio/*" />
+            </div>
+            <div class="field">
+              <label for="soundPresetSelect">PA Hall সাউন্ড প্রিসেট</label>
+              <select id="soundPresetSelect">
+                <option value="mahfil_hall_sound" selected>Mahfil Hall Sound (মাহফিল হল প্রতিধ্বনি ও স্পষ্ট কণ্ঠ)</option>
+                <option value="international_conference_pa">International Conference PA (আন্তর্জাতিক সম্মেলন PA সাউন্ড)</option>
+                <option value="indoor_broadcast">Indoor Broadcast Mic (পরিষ্কার ও গভীর)</option>
+                <option value="flat_clean">Clean Flat (সমান্তরাল ফিল্টার)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:14px;">
+            <label class="check-inline">
+              <input type="checkbox" id="liveMonitorToggle" />
+              <span>Live Audio Monitoring (স্পিকারে লাইভ মনিটরিং; ফিডব্যাক এড়াতে সাধারণত বন্ধ রাখুন)</span>
+            </label>
+            <label class="check-inline">
+              <input type="checkbox" id="clearVoiceToggle" checked />
+              <span>Clear Voice Enhancement (কণ্ঠস্বর স্পষ্টতা ফিল্টার)</span>
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="micRecordBtn">🎙️ Microphone Record</button>
+            <button type="button" class="btn btn-danger" id="micStopBtn" disabled>⏹️ Stop Record</button>
+            <button type="button" class="btn btn-success" id="soundPlayBtn">▶️ Play</button>
+            <button type="button" class="btn" id="soundPauseBtn">⏸️ Pause</button>
+            <button type="button" class="btn" id="soundStopBtn">⏹️ Stop</button>
+          </div>
+
+          <div class="form-grid cols-2" style="margin-top:12px;">
+            <div class="field">
+              <label for="compareModeSelect">Original vs Processed তুলনা</label>
+              <select id="compareModeSelect">
+                <option value="processed" selected>Processed PA Sound (DSP সক্রিয়)</option>
+                <option value="original">Original Audio (Bypass / Raw)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mp3BitrateSelect">MP3 Export Bitrate</label>
+              <select id="mp3BitrateSelect">
+                <option value="128" selected>128 kbps MP3 (Block-based)</option>
+                <option value="192">192 kbps MP3 (Block-based)</option>
+                <option value="256">256 kbps MP3 (Block-based)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="exportMp3Btn">⬇️ Export MP3</button>
+            <button type="button" class="btn" id="exportWavBtn">⬇️ Export WAV</button>
+          </div>
+
+          <div class="progress-wrap"><div class="progress-bar" id="soundProgressBar"></div></div>
+          <div class="status-line" id="soundStatusText">অডিও আপলোড করুন অথবা Microphone Record চাপুন।</div>
+          <div id="soundAlertBox"></div>
+
+          <div style="margin-top:12px;">
+            <label>Live Audio Visualizer</label>
+            <canvas id="audioVisualizerCanvas" class="visualizer-canvas" width="800" height="165"></canvas>
+          </div>
+
+          <div id="soundDownloadArea" style="margin-top:12px;"></div>
+
+          <div class="capability-note">
+            <strong>PA Sound ও দীর্ঘ অডিও সীমাবদ্ধতা:</strong> Web Audio API দিয়ে Stereo Reverb, Hall Echo, Delay, Feedback, Compressor, Limiter ও Equalizer তৈরি করা হয়েছে (এটি বাস্তব হাজার হাজার মাইক্রোফোন বা মঞ্চের PA Array-এর হুবহু অনুকরণ নয়)। দীর্ঘ অডিও এনকোডিং ব্রাউজারের/মোবাইলের RAM সীমাবদ্ধতার ওপর নির্ভর করে; অতি দীর্ঘ ফাইলে মেমোরি বা টাইমআউট সমস্যা হলে স্পষ্ট বার্তা দেখানো হয়।
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>২. PA Hall EQ, Dynamics, Reverb &amp; Delay</span></div>
+          <div class="eq-grid">
+            <div class="field">
+              <div class="range-row"><label for="micGainRange">Microphone Gain</label><span class="range-val" id="micGainVal">1.20x</span></div>
+              <input type="range" id="micGainRange" min="0" max="2.5" step="0.05" value="1.2" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="outputVolRange">Master Volume</label><span class="range-val" id="outputVolVal">1.00x</span></div>
+              <input type="range" id="outputVolRange" min="0" max="1.8" step="0.05" value="1.0" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="bassRange">Bass (120Hz)</label><span class="range-val" id="bassVal">+3.5 dB</span></div>
+              <input type="range" id="bassRange" min="-12" max="14" step="0.5" value="3.5" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="midRange">Mid / Equalizer (1.8kHz)</label><span class="range-val" id="midVal">+3.0 dB</span></div>
+              <input type="range" id="midRange" min="-12" max="14" step="0.5" value="3.0" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="trebleRange">Treble (8kHz)</label><span class="range-val" id="trebleVal">+2.5 dB</span></div>
+              <input type="range" id="trebleRange" min="-12" max="14" step="0.5" value="2.5" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="noiseSuppRange">Noise Reduction (HPF)</label><span class="range-val" id="noiseSuppVal">95 Hz</span></div>
+              <input type="range" id="noiseSuppRange" min="20" max="300" step="5" value="95" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="compThreshRange">Compressor</label><span class="range-val" id="compThreshVal">-20 dB</span></div>
+              <input type="range" id="compThreshRange" min="-50" max="0" step="1" value="-20" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="limiterThreshRange">Limiter</label><span class="range-val" id="limiterThreshVal">-1.5 dB</span></div>
+              <input type="range" id="limiterThreshRange" min="-12" max="0" step="0.5" value="-1.5" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="reverbRange">Stereo Reverb</label><span class="range-val" id="reverbVal">35%</span></div>
+              <input type="range" id="reverbRange" min="0" max="100" step="1" value="35" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="echoRange">Hall Echo / Delay</label><span class="range-val" id="echoVal">0.22 s</span></div>
+              <input type="range" id="echoRange" min="0" max="0.8" step="0.02" value="0.22" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="feedbackRange">Feedback Control</label><span class="range-val" id="feedbackVal">24%</span></div>
+              <input type="range" id="feedbackRange" min="0" max="70" step="1" value="24" />
+            </div>
+            <div class="field">
+              <div class="range-row"><label for="wetDryRange">Dry / Wet Mix</label><span class="range-val" id="wetDryVal">45%</span></div>
+              <input type="range" id="wetDryRange" min="0" max="100" step="1" value="45" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TEXT-TO-VOICE STUDIO -->
+    <section id="voiceTab" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-title"><span>Text-to-Voice Studio (বাংলা, ইংরেজি, আরবি ও হিন্দি • /api/tts)</span></div>
+
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="ttsInputLangSelect">ভাষা নির্বাচন (Worker /api/tts)</label>
+            <select id="ttsInputLangSelect">
+              <option value="bn-BD" selected>বাংলা (bn-BD)</option>
+              <option value="en-US">ইংরেজি / English (en-US)</option>
+              <option value="ar-SA">আরবি / العربية (ar-SA)</option>
+              <option value="hi-IN">হিন্দি / हिन्दी (hi-IN)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ttsVoiceModeSelect">কণ্ঠস্বর মোড (Worker সমর্থিত)</label>
+            <select id="ttsVoiceModeSelect">
+              <option value="male" selected>Male Voice (Puck)</option>
+              <option value="female">Female Voice (Kore)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <label for="ttsTextInput">Text Input (বাংলা / ইংরেজি / আরবি / হিন্দি)</label>
+          <textarea id="ttsTextInput" placeholder="এখানে বাংলা, ইংরেজি, আরবি বা হিন্দি টেক্সট লিখুন..."></textarea>
+        </div>
+
+        <div class="form-grid cols-2" style="margin-top:12px;">
+          <div class="field">
+            <div class="range-row"><label for="ttsSpeedRange">Voice Speed</label><span class="range-val" id="ttsSpeedVal">1.00x</span></div>
+            <input type="range" id="ttsSpeedRange" min="0.7" max="1.3" step="0.05" value="1.0" />
+          </div>
+          <div class="field">
+            <div class="range-row"><label for="ttsVolRange">Voice Volume</label><span class="range-val" id="ttsVolVal">1.00x</span></div>
+            <input type="range" id="ttsVolRange" min="0" max="1.5" step="0.05" value="1.0" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="voiceGenerateBtn">🔊 Voice Generation (/api/tts)</button>
+          <button type="button" class="btn btn-success" id="voicePreviewBtn" disabled>▶️ Voice Preview</button>
+          <a id="voiceWavDownloadLink" class="btn" style="display:none; text-decoration:none;">⬇️ WAV Download</a>
+          <button type="button" class="btn btn-primary" id="voiceMp3DownloadBtn" disabled>⬇️ MP3 Download</button>
+        </div>
+
+        <div class="status-line" id="voiceStatusText">প্রস্তুত।</div>
+        <div id="voiceAlertBox"></div>
+        <audio id="voiceAudioPlayer" controls style="width:100%; margin-top:12px; display:none;"></audio>
+
+        <div class="capability-note">
+          <strong>TTS স্বচ্ছতা:</strong> বর্তমান Worker-এর <code>/api/tts</code> (<code>gemini-3.8-flash-tts</code>) সমর্থিত ভাষা ও <code>male</code>/<code>female</code> মোড ব্যবহার করে অডিও তৈরি করে। এতে Voice Clone বা নির্দিষ্ট মানুষের কণ্ঠস্বর নকল করার সুবিধা নেই।
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AI SUBTITLE & WORKER STATUS -->
+    <section id="aiTab" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-title"><span>সাবটাইটেল ফরম্যাটিং, অনুবাদ (/api/ai) ও Worker স্ট্যাটাস</span></div>
+        <div class="field">
+          <label for="sourceTranscriptInput">বক্তব্যের টেক্সট / সাবটাইটেল লাইন</label>
+          <textarea id="sourceTranscriptInput" placeholder="এখানে সাবটাইটেল বা বক্তব্যের লাইন লিখুন..."></textarea>
+        </div>
+
+        <div class="form-grid cols-2" style="margin-top:12px;">
+          <div class="field">
+            <label for="targetLangSelect">অনুবাদের ভাষা</label>
+            <select id="targetLangSelect">
+              <option value="English" selected>English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Urdu">Urdu</option>
+              <option value="Arabic">Arabic</option>
+              <option value="Bengali">Bengali</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="workerStatusRefreshBtn">Cloudflare Worker (/api/health)</label>
+            <button type="button" class="btn" id="workerStatusRefreshBtn">🔄 স্ট্যাটাস রিফ্রেশ করুন</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="formatSubtitlesBtn">📝 SRT সাবটাইটেল তৈরি</button>
+          <button type="button" class="btn btn-primary" id="translateTextBtn">🌐 অনুবাদ (/api/ai)</button>
+        </div>
+
+        <div class="status-line" id="aiStatusText">প্রস্তুত।</div>
+        <div id="aiAlertBox"></div>
+        <div class="subtitle-box" id="subtitleOutputBox">ফলাফল এখানে দেখাবে।</div>
+        <div id="healthDetailsBox" class="subtitle-box">Worker স্ট্যাটাস লোড হচ্ছে...</div>
+      </div>
+    </section>
+
+    <!-- D. Samrat Direct Link -->
+    <section class="ad-section" aria-label="Sponsored Advertisement">
+      <span class="ad-label">Sponsored Advertisement</span>
+      <a
+        class="sponsored-link-btn"
+        href="https://www.profitableratecpm.com/i2semq2cv?key=cc700b40da57eaf8d82400a54ca1743e"
+        target="_blank"
+        rel="noopener noreferrer sponsored"
+      >
+        <span>🔗</span>
+        <span>Sponsored Link — Visit Partner Offer</span>
+      </a>
+    </section>
+
+    <!-- C. Social Bar Ad -->
+    <script src="https://pl31898635.profitableratecpmnetwork.com/04/dc/b0/04dcb039e3f79d091c9c270b103cdf1b.js"></script>
+
+    <footer class="footer-note">
+      NIVORA WORLD • <code>public/tools/nivora-cinematic-waz-digital-sound-studio.html</code>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      let currentLang = "bn";
+      const langBtn = document.getElementById("langToggleBtn");
+      const themeBtn = document.getElementById("themeToggleBtn");
+
+      function syncThemeText() {
+        const dark = document.documentElement.getAttribute("data-theme") === "dark";
+        themeBtn.textContent = dark ? "Light Mode" : "Dark Mode";
+      }
+
+      langBtn.addEventListener("click", () => {
+        currentLang = currentLang === "bn" ? "en" : "bn";
+        langBtn.textContent = currentLang === "bn" ? "English" : "বাংলা";
+        document.getElementById("tabWazLabel").textContent = currentLang === "bn" ? "Waz Video Studio" : "Waz Video Studio";
+        document.getElementById("tabAdCreatorLabel").textContent = currentLang === "bn" ? "ভিডিও বিজ্ঞাপন নির্মাতা" : "Video Ad Creator";
+        document.getElementById("tabSoundLabel").textContent = currentLang === "bn" ? "PA Sound System" : "PA Sound System";
+        document.getElementById("tabVoiceLabel").textContent = currentLang === "bn" ? "Text-to-Voice Studio" : "Text-to-Voice Studio";
+        document.getElementById("tabAiLabel").textContent = currentLang === "bn" ? "AI সাবটাইটেল ও স্ট্যাটাস" : "AI Subtitle & Status";
+      });
+
+      themeBtn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        syncThemeText();
+      });
+
+      const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+      const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.tab;
+          tabButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          tabPanels.forEach((p) => p.classList.toggle("active", p.id === id));
+        });
+      });
+
+      function showAlert(el, msg, type = "info") {
+        if (!msg) { el.innerHTML = ""; return; }
+        const cls = type === "error" ? "alert alert-error" : type === "warn" ? "alert alert-warn" : "alert alert-info";
+        el.innerHTML = `<div class="${cls}">${escapeHtml(msg)}</div>`;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function formatHMS(totalSec) {
+        const sec = Math.max(0, Math.floor(totalSec));
+        const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${h}:${m}:${s}`;
+      }
+
+      async function checkHealth() {
+        const dot = document.getElementById("workerHealthDot");
+        const txt = document.getElementById("workerHealthText");
+        const box = document.getElementById("healthDetailsBox");
+        try {
+          const res = await fetch("/api/health", { cache: "no-store" });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          dot.className = "dot ok";
+          txt.textContent = "Worker: Online";
+          box.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          dot.className = "dot err";
+          txt.textContent = "Worker: Offline";
+          box.textContent = `Worker /api/health ত্রুটি: ${err.message}`;
+        }
+      }
+      document.getElementById("workerStatusRefreshBtn").addEventListener("click", checkHealth);
+      checkHealth();
+
+      // 1. WAZ VIDEO STUDIO
+      const speakerImageInput = document.getElementById("speakerImageInput");
+      const speakerPreviewImg = document.getElementById("speakerPreviewImg");
+      const wazAudioInput = document.getElementById("wazAudioInput");
+      const wazAudioPlayer = document.getElementById("wazAudioPlayer");
+      const aspectRatioSelect = document.getElementById("aspectRatioSelect");
+      const resolutionSelect = document.getElementById("resolutionSelect");
+      const durationInput = document.getElementById("durationInput");
+      const sceneTypeSelect = document.getElementById("sceneTypeSelect");
+      const cameraAngleSelect = document.getElementById("cameraAngleSelect");
+      const lightingSelect = document.getElementById("lightingSelect");
+      const motionPresetSelect = document.getElementById("motionPresetSelect");
+      const runwayModelSelect = document.getElementById("runwayModelSelect");
+      const wazPromptInput = document.getElementById("wazPromptInput");
+      const wazStageBox = document.getElementById("wazStageBox");
+      const wazStageCanvas = document.getElementById("wazStageCanvas");
+      const wazStageCtx = wazStageCanvas.getContext("2d");
+      const wazProgressBar = document.getElementById("wazProgressBar");
+      const wazStatusText = document.getElementById("wazStatusText");
+      const wazAlertBox = document.getElementById("wazAlertBox");
+      const liveSubtitleOverlayInput = document.getElementById("liveSubtitleOverlayInput");
+
+      let speakerImgObj = null;
+      let generatedBgImgObj = null;
+      let stageAnimId = null;
+      let stageRecorder = null;
+      let stageChunks = [];
+
+      function updateStageDims() {
+        const portrait = aspectRatioSelect.value === "9:16";
+        wazStageBox.classList.toggle("ratio-9-16", portrait);
+        const [wRaw, hRaw] = resolutionSelect.value.split("x").map(Number);
+        const a = wRaw || 1280;
+        const b = hRaw || 720;
+        wazStageCanvas.width = portrait ? Math.min(a, b) : Math.max(a, b);
+        wazStageCanvas.height = portrait ? Math.max(a, b) : Math.min(a, b);
+        drawStage(0);
+      }
+
+      aspectRatioSelect.addEventListener("change", updateStageDims);
+      resolutionSelect.addEventListener("change", updateStageDims);
+
+      speakerImageInput.addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            speakerImgObj = img;
+            speakerPreviewImg.src = r.result;
+            speakerPreviewImg.classList.add("visible");
+            drawStage(0);
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(f);
+      });
+
+      wazAudioInput.addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        wazAudioPlayer.src = URL.createObjectURL(f);
+        wazAudioPlayer.style.display = "block";
+      });
+
+      function buildPrompt() {
+        const scenes = {
+          massive_shamiyana: "Massive illuminated shamiyana tent with thousands of seated Mahfil attendees",
+          led_stage: "Grand stage with a huge glowing LED screen and broadcast lighting",
+          speaker_closeup: "Close-up of a speaker delivering a sermon at a microphone podium",
+          audience_reaction: "Large attentive crowd listening in a night Mahfil",
+          front_row: "Front row scholars and devotees seated attentively",
+          drone_wide: "Wide aerial drone view of a night Mahfil gathering and stage"
+        };
+        const p = `${scenes[sceneTypeSelect.value] || scenes.massive_shamiyana}. Camera: ${cameraAngleSelect.value}. Lighting: ${lightingSelect.value}. Motion: ${motionPresetSelect.value}.`;
+        wazPromptInput.value = p;
+        return p;
+      }
+
+      document.getElementById("buildPromptBtn").addEventListener("click", () => {
+        buildPrompt();
+        wazStatusText.textContent = "প্রম্পট তৈরি হয়েছে।";
+      });
+
+      document.getElementById("enhancePromptBtn").addEventListener("click", async () => {
+        const prompt = wazPromptInput.value.trim() || buildPrompt();
+        showAlert(wazAlertBox, "");
+        wazProgressBar.style.width = "40%";
+        wazStatusText.textContent = "/api/prompt কল করা হচ্ছে...";
+        try {
+          const res = await fetch("/api/prompt", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt, language: currentLang })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          wazPromptInput.value = data.prompt || prompt;
+          wazProgressBar.style.width = "100%";
+          wazStatusText.textContent = "প্রম্পট উন্নত হয়েছে।";
+        } catch (err) {
+          wazProgressBar.style.width = "0%";
+          showAlert(wazAlertBox, err.message, "error");
+        }
+      });
+
+      document.getElementById("generateSceneImageBtn").addEventListener("click", async () => {
+        const prompt = wazPromptInput.value.trim() || buildPrompt();
+        showAlert(wazAlertBox, "");
+        wazProgressBar.style.width = "35%";
+        wazStatusText.textContent = "/api/image থেকে ব্যাকগ্রাউন্ড ছবি তৈরি হচ্ছে...";
+        try {
+          const res = await fetch("/api/image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          const src = data.imageUrl ? data.imageUrl : `data:${data.mimeType || "image/png"};base64,${data.imageBase64}`;
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            generatedBgImgObj = img;
+            wazProgressBar.style.width = "100%";
+            wazStatusText.textContent = "দৃশ্যের ছবি যুক্ত হয়েছে।";
+            drawStage(0);
+          };
+          img.src = src;
+        } catch (err) {
+          wazProgressBar.style.width = "0%";
+          showAlert(wazAlertBox, err.message, "error");
+        }
+      });
+
+      const runwayResultDiv = document.getElementById("runwayVideoResult");
+      let pollTimer = null;
+
+      async function startRunwayTask(prompt, durationSec, ratioVal, modelVal, progressEl, statusEl, alertEl, outEl) {
+        if (pollTimer) clearInterval(pollTimer);
+        const duration = Math.max(2, Math.min(10, Number(durationSec) || 5));
+        const ratio = ratioVal === "9:16" ? "720:1280" : "1280:720";
+
+        showAlert(alertEl, "");
+        outEl.innerHTML = "";
+        progressEl.style.width = "20%";
+        statusEl.textContent = `/api/video টাস্ক শুরু হচ্ছে (${duration}s, ${ratio})...`;
+
+        try {
+          const res = await fetch("/api/video", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt, duration, ratio, model: modelVal })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          const taskId = data.taskId;
+          let count = 0;
+
+          pollTimer = setInterval(async () => {
+            count += 1;
+            try {
+              const stRes = await fetch(`/api/video/status?taskId=${encodeURIComponent(taskId)}`, { cache: "no-store" });
+              const stData = await stRes.json().catch(() => ({}));
+              if (!stRes.ok) throw new Error(stData.error || `HTTP ${stRes.status}`);
+              progressEl.style.width = `${Math.min(95, 25 + count * 5)}%`;
+              statusEl.textContent = `Runway স্ট্যাটাস: ${stData.status}`;
+
+              if (stData.videoUrl) {
+                clearInterval(pollTimer);
+                progressEl.style.width = "100%";
+                statusEl.textContent = "ভিডিও তৈরি সম্পন্ন।";
+                outEl.innerHTML = `
+                  <div class="alert alert-info">
+                    <video src="${escapeHtml(stData.videoUrl)}" controls style="width:100%; max-height:300px; border-radius:8px;"></video>
+                    <div style="margin-top:8px;">
+                      <a href="${escapeHtml(stData.videoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">⬇️ ভিডিও ডাউনলোড</a>
+                    </div>
+                  </div>
+                `;
+              } else if (stData.error || ["FAILED", "CANCELLED"].includes(String(stData.status).toUpperCase())) {
+                clearInterval(pollTimer);
+                progressEl.style.width = "0%";
+                showAlert(alertEl, stData.error || stData.status, "error");
+              }
+            } catch (e) {
+              clearInterval(pollTimer);
+              progressEl.style.width = "0%";
+              showAlert(alertEl, e.message, "error");
+            }
+          }, 3000);
+        } catch (err) {
+          progressEl.style.width = "0%";
+          showAlert(alertEl, err.message, "error");
+        }
+      }
+
+      document.getElementById("generateRunwayVideoBtn").addEventListener("click", () => {
+        const prompt = wazPromptInput.value.trim() || buildPrompt();
+        startRunwayTask(
+          prompt,
+          durationInput.value,
+          aspectRatioSelect.value,
+          runwayModelSelect.value,
+          wazProgressBar,
+          wazStatusText,
+          wazAlertBox,
+          runwayResultDiv
+        );
+      });
+
+      function drawStage(t) {
+        const w = wazStageCanvas.width;
+        const h = wazStageCanvas.height;
+        const ctx = wazStageCtx;
+
+        if (generatedBgImgObj) {
+          ctx.drawImage(generatedBgImgObj, 0, 0, w, h);
+          ctx.fillStyle = "rgba(6, 10, 24, 0.35)";
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, "#090f26");
+          g.addColorStop(0.55, "#1b1646");
+          g.addColorStop(1, "#050711");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        const stageY = h * 0.62;
+        ctx.fillStyle = "rgba(15, 23, 48, 0.85)";
+        ctx.fillRect(0, stageY, w, h - stageY);
+
+        const ledW = w * 0.44;
+        const ledH = h * 0.24;
+        const ledX = (w - ledW) / 2;
+        const ledY = stageY - ledH + h * 0.04;
+        ctx.fillStyle = "rgba(124, 58, 237, 0.35)";
+        ctx.fillRect(ledX, ledY, ledW, ledH);
+        ctx.strokeStyle = "rgba(159, 103, 255, 0.8)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ledX, ledY, ledW, ledH);
+
+        const crowdCount = Math.max(18, Math.floor(w / 32));
+        for (let i = 0; i < crowdCount; i++) {
+          const cx = ((i + 0.5) / crowdCount) * w;
+          const sway = Math.sin(t * 1.8 + i) * 2.5;
+          const cy = h * 0.84 + (i % 3) * (h * 0.035);
+          ctx.fillStyle = "rgba(4, 7, 17, 0.92)";
+          ctx.beginPath();
+          ctx.arc(cx + sway, cy, Math.max(7, w * 0.011), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (speakerImgObj) {
+          const nod = Math.sin(t * 2.2) * (h * 0.005);
+          const maxImgH = h * 0.48;
+          const scale = maxImgH / speakerImgObj.height;
+          const drawW = speakerImgObj.width * scale;
+          const drawH = speakerImgObj.height * scale;
+          const drawX = (w - drawW) / 2;
+          const drawY = stageY - drawH * 0.78 + nod;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(drawX, drawY, drawW, drawH, 14);
+          ctx.clip();
+          ctx.drawImage(speakerImgObj, drawX, drawY, drawW, drawH);
+          ctx.restore();
+        }
+
+        const sub = liveSubtitleOverlayInput.value.trim();
+        if (sub) {
+          const boxH = Math.max(42, h * 0.085);
+          const boxY = h - boxH - h * 0.04;
+          ctx.fillStyle = "rgba(4, 7, 17, 0.78)";
+          ctx.fillRect(w * 0.08, boxY, w * 0.84, boxH);
+          ctx.fillStyle = "#fff";
+          ctx.font = `700 ${Math.max(16, Math.round(h * 0.034))}px system-ui, "Noto Sans Bengali", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(sub, w / 2, boxY + boxH / 2, w * 0.8);
+        }
+      }
+
+      function startStageAnim() {
+        if (stageAnimId) cancelAnimationFrame(stageAnimId);
+        const t0 = performance.now();
+        const loop = (now) => {
+          drawStage((now - t0) / 1000);
+          stageAnimId = requestAnimationFrame(loop);
+        };
+        stageAnimId = requestAnimationFrame(loop);
+      }
+
+      document.getElementById("startStagePreviewBtn").addEventListener("click", async () => {
+        if (wazAudioPlayer.src) {
+          try { await wazAudioPlayer.play(); } catch (_) {}
+        }
+        startStageAnim();
+      });
+
+      document.getElementById("stopStagePreviewBtn").addEventListener("click", () => {
+        if (stageAnimId) cancelAnimationFrame(stageAnimId);
+        stageAnimId = null;
+        wazAudioPlayer.pause();
+        drawStage(0);
+      });
+
+      const recStageBtn = document.getElementById("recordStageBtn");
+      const stopRecStageBtn = document.getElementById("stopRecordStageBtn");
+      const recordedVideoResult = document.getElementById("recordedVideoResult");
+
+      recStageBtn.addEventListener("click", async () => {
+        try {
+          if (typeof MediaRecorder === "undefined") throw new Error("MediaRecorder সমর্থিত নয়।");
+          const stream = wazStageCanvas.captureStream(30);
+          if (wazAudioPlayer.src) {
+            try { await wazAudioPlayer.play(); } catch (_) {}
+          }
+          const mime = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+          stageChunks = [];
+          stageRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          stageRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) stageChunks.push(ev.data); };
+          stageRecorder.onstop = () => {
+            const ext = (stageRecorder.mimeType || "").includes("mp4") ? "mp4" : "webm";
+            const blob = new Blob(stageChunks, { type: stageRecorder.mimeType || `video/${ext}` });
+            const url = URL.createObjectURL(blob);
+            recordedVideoResult.innerHTML = `
+              <div class="alert alert-info">
+                <video src="${url}" controls style="width:100%; max-height:300px; border-radius:8px;"></video>
+                <div style="margin-top:8px;"><a href="${url}" download="nivora-waz-stage.${ext}" class="btn btn-primary">⬇️ ডাউনলোড (${ext.toUpperCase()})</a></div>
+              </div>
+            `;
+          };
+          startStageAnim();
+          stageRecorder.start(500);
+          recStageBtn.disabled = true;
+          stopRecStageBtn.disabled = false;
+          wazStatusText.textContent = "স্টেজ রেকর্ডিং চলছে...";
+        } catch (err) {
+          showAlert(wazAlertBox, err.message, "error");
+        }
+      });
+
+      stopRecStageBtn.addEventListener("click", () => {
+        if (stageRecorder && stageRecorder.state !== "inactive") stageRecorder.stop();
+        wazAudioPlayer.pause();
+        recStageBtn.disabled = false;
+        stopRecStageBtn.disabled = true;
+      });
+
+      updateStageDims();
+
+      // 2. NIVORA VIDEO ADVERTISEMENT CREATOR
+      const adBusinessName = document.getElementById("adBusinessName");
+      const adProductName = document.getElementById("adProductName");
+      const adMessageInput = document.getElementById("adMessageInput");
+      const adOfferPrice = document.getElementById("adOfferPrice");
+      const adContactInfo = document.getElementById("adContactInfo");
+      const adTypeSelect = document.getElementById("adTypeSelect");
+      const adRatioSelect = document.getElementById("adRatioSelect");
+      const adDurationInput = document.getElementById("adDurationInput");
+      const adExtraNotes = document.getElementById("adExtraNotes");
+      const adPromptPreview = document.getElementById("adPromptPreview");
+      const adProgressBar = document.getElementById("adProgressBar");
+      const adStatusText = document.getElementById("adStatusText");
+      const adAlertBox = document.getElementById("adAlertBox");
+      const adVideoOutput = document.getElementById("adVideoOutput");
+      const adImageOutput = document.getElementById("adImageOutput");
+
+      function composeAdPrompt() {
+        const parts = [
+          `Commercial video for ${adTypeSelect.value}`,
+          adBusinessName.value.trim() ? `Organization/Brand: ${adBusinessName.value.trim()}` : "",
+          adProductName.value.trim() ? `Product/Subject: ${adProductName.value.trim()}` : "",
+          adMessageInput.value.trim() ? `Core message: ${adMessageInput.value.trim()}` : "",
+          adOfferPrice.value.trim() ? `Offer/Price: ${adOfferPrice.value.trim()}` : "",
+          adContactInfo.value.trim() ? `Contact: ${adContactInfo.value.trim()}` : "",
+          adExtraNotes.value.trim() ? `Notes: ${adExtraNotes.value.trim()}` : "",
+          `Aspect style: ${adRatioSelect.value}`,
+          "Clean commercial lighting, smooth camera motion, high clarity"
+        ].filter(Boolean);
+        const finalPrompt = parts.join(". ");
+        adPromptPreview.value = finalPrompt;
+        return finalPrompt;
+      }
+
+      document.getElementById("buildAdPromptBtn").addEventListener("click", () => {
+        composeAdPrompt();
+        adStatusText.textContent = "বিজ্ঞাপন প্রম্পট তৈরি হয়েছে।";
+      });
+
+      document.getElementById("enhanceAdPromptBtn").addEventListener("click", async () => {
+        const prompt = adPromptPreview.value.trim() || composeAdPrompt();
+        if (!prompt) { showAlert(adAlertBox, "আগে বিজ্ঞাপনের তথ্য দিন।", "warn"); return; }
+        showAlert(adAlertBox, "");
+        adProgressBar.style.width = "40%";
+        adStatusText.textContent = "/api/prompt দিয়ে বিজ্ঞাপন প্রম্পট উন্নত করা হচ্ছে...";
+        try {
+          const res = await fetch("/api/prompt", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt, language: currentLang })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          adPromptPreview.value = data.prompt || prompt;
+          adProgressBar.style.width = "100%";
+          adStatusText.textContent = "বিজ্ঞাপন প্রম্পট উন্নত হয়েছে।";
+        } catch (err) {
+          adProgressBar.style.width = "0%";
+          showAlert(adAlertBox, err.message, "error");
+        }
+      });
+
+      document.getElementById("startAdVideoBtn").addEventListener("click", () => {
+        const prompt = adPromptPreview.value.trim() || composeAdPrompt();
+        if (!prompt) { showAlert(adAlertBox, "ভিডিও তৈরির জন্য বিজ্ঞাপনের তথ্য দিন।", "warn"); return; }
+        if (adRatioSelect.value === "1:1") {
+          showAlert(adAlertBox, "Worker /api/video কেবল 1280:720 (16:9) ও 720:1280 (9:16) সমর্থন করে; 1:1 নির্বাচন করলে 1280:720 ব্যবহার করা হচ্ছে।", "warn");
+        }
+        startRunwayTask(
+          prompt,
+          adDurationInput.value,
+          adRatioSelect.value === "9:16" ? "9:16" : "16:9",
+          runwayModelSelect.value,
+          adProgressBar,
+          adStatusText,
+          adAlertBox,
+          adVideoOutput
+        );
+      });
+
+      document.getElementById("generateAdImageBtn").addEventListener("click", async () => {
+        const prompt = adPromptPreview.value.trim() || composeAdPrompt();
+        if (!prompt) { showAlert(adAlertBox, "ছবি তৈরির জন্য তথ্য দিন।", "warn"); return; }
+        showAlert(adAlertBox, "");
+        adImageOutput.innerHTML = "";
+        adProgressBar.style.width = "35%";
+        adStatusText.textContent = "/api/image থেকে বিজ্ঞাপনের ছবি তৈরি হচ্ছে...";
+        try {
+          const res = await fetch("/api/image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          const src = data.imageUrl ? data.imageUrl : `data:${data.mimeType || "image/png"};base64,${data.imageBase64}`;
+          adProgressBar.style.width = "100%";
+          adStatusText.textContent = "বিজ্ঞাপনের ছবি প্রস্তুত।";
+          adImageOutput.innerHTML = `
+            <div class="alert alert-info">
+              <img src="${escapeHtml(src)}" alt="Ad Visual" style="width:100%; max-height:300px; object-fit:contain; border-radius:8px;" />
+            </div>
+          `;
+        } catch (err) {
+          adProgressBar.style.width = "0%";
+          showAlert(adAlertBox, err.message, "error");
+        }
+      });
+
+      // 3. INTERNATIONAL CONFERENCE & MAHFIL PA SOUND SYSTEM + MP3/WAV EXPORT
+      const soundFileInput = document.getElementById("soundFileInput");
+      const soundPresetSelect = document.getElementById("soundPresetSelect");
+      const compareModeSelect = document.getElementById("compareModeSelect");
+      const mp3BitrateSelect = document.getElementById("mp3BitrateSelect");
+      const liveMonitorToggle = document.getElementById("liveMonitorToggle");
+      const clearVoiceToggle = document.getElementById("clearVoiceToggle");
+      const recTimerClock = document.getElementById("recTimerClock");
+      const soundProgressBar = document.getElementById("soundProgressBar");
+      const soundStatusText = document.getElementById("soundStatusText");
+      const soundAlertBox = document.getElementById("soundAlertBox");
+      const soundDownloadArea = document.getElementById("soundDownloadArea");
+      const visCanvas = document.getElementById("audioVisualizerCanvas");
+      const visCtx = visCanvas.getContext("2d");
+
+      const ranges = {
+        micGain: document.getElementById("micGainRange"),
+        outputVol: document.getElementById("outputVolRange"),
+        bass: document.getElementById("bassRange"),
+        mid: document.getElementById("midRange"),
+        treble: document.getElementById("trebleRange"),
+        noiseSupp: document.getElementById("noiseSuppRange"),
+        compThresh: document.getElementById("compThreshRange"),
+        limiterThresh: document.getElementById("limiterThreshRange"),
+        reverb: document.getElementById("reverbRange"),
+        echo: document.getElementById("echoRange"),
+        feedback: document.getElementById("feedbackRange"),
+        wetDry: document.getElementById("wetDryRange")
+      };
+
+      const labels = {
+        micGain: document.getElementById("micGainVal"),
+        outputVol: document.getElementById("outputVolVal"),
+        bass: document.getElementById("bassVal"),
+        mid: document.getElementById("midVal"),
+        treble: document.getElementById("trebleVal"),
+        noiseSupp: document.getElementById("noiseSuppVal"),
+        compThresh: document.getElementById("compThreshVal"),
+        limiterThresh: document.getElementById("limiterThreshVal"),
+        reverb: document.getElementById("reverbVal"),
+        echo: document.getElementById("echoVal"),
+        feedback: document.getElementById("feedbackVal"),
+        wetDry: document.getElementById("wetDryVal")
+      };
+
+      function getDspParams() {
+        return {
+          micGain: Number(ranges.micGain.value),
+          outputVol: Number(ranges.outputVol.value),
+          bass: Number(ranges.bass.value),
+          mid: Number(ranges.mid.value),
+          treble: Number(ranges.treble.value),
+          noiseSupp: Number(ranges.noiseSupp.value),
+          compThresh: Number(ranges.compThresh.value),
+          limiterThresh: Number(ranges.limiterThresh.value),
+          reverb: Number(ranges.reverb.value) / 100,
+          echo: Number(ranges.echo.value),
+          feedback: Number(ranges.feedback.value) / 100,
+          wetDry: Number(ranges.wetDry.value) / 100
+        };
+      }
+
+      function syncLabels() {
+        const p = getDspParams();
+        labels.micGain.textContent = `${p.micGain.toFixed(2)}x`;
+        labels.outputVol.textContent = `${p.outputVol.toFixed(2)}x`;
+        labels.bass.textContent = `${p.bass >= 0 ? "+" : ""}${p.bass.toFixed(1)} dB`;
+        labels.mid.textContent = `${p.mid >= 0 ? "+" : ""}${p.mid.toFixed(1)} dB`;
+        labels.treble.textContent = `${p.treble >= 0 ? "+" : ""}${p.treble.toFixed(1)} dB`;
+        labels.noiseSupp.textContent = `${p.noiseSupp.toFixed(0)} Hz`;
+        labels.compThresh.textContent = `${p.compThresh.toFixed(0)} dB`;
+        labels.limiterThresh.textContent = `${p.limiterThresh.toFixed(1)} dB`;
+        labels.reverb.textContent = `${Math.round(p.reverb * 100)}%`;
+        labels.echo.textContent = `${p.echo.toFixed(2)} s`;
+        labels.feedback.textContent = `${Math.round(p.feedback * 100)}%`;
+        labels.wetDry.textContent = `${Math.round(p.wetDry * 100)}%`;
+      }
+
+      let audioCtx = null;
+      let dspNodes = null;
+      let audioBuffer = null;
+      let bufferSrc = null;
+      let isPlaying = false;
+      let startedAt = 0;
+      let pausedOffset = 0;
+      let visRaf = null;
+
+      let recStream = null;
+      let recObj = null;
+      let recChunks = [];
+      let recStartMs = 0;
+      let recTimerInterval = null;
+      let isRecordingMic = false;
+
+      function makeImpulse(ctx, dur = 1.6, decay = 2.4) {
+        const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) {
+          const ch = buf.getChannelData(c);
+          for (let i = 0; i < len; i++) {
+            ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+          }
+        }
+        return buf;
+      }
+
+      function ensureAudioGraph() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        if (dspNodes) {
+          syncDspNodes();
+          return dspNodes;
+        }
+
+        const inputGain = audioCtx.createGain();
+        const bypassGain = audioCtx.createGain();
+        const wetGain = audioCtx.createGain();
+
+        const hpf = audioCtx.createBiquadFilter();
+        hpf.type = "highpass";
+
+        const bassEq = audioCtx.createBiquadFilter();
+        bassEq.type = "lowshelf";
+        bassEq.frequency.value = 120;
+
+        const midEq = audioCtx.createBiquadFilter();
+        midEq.type = "peaking";
+        midEq.frequency.value = 1800;
+        midEq.Q.value = 1.3;
+
+        const trebleEq = audioCtx.createBiquadFilter();
+        trebleEq.type = "highshelf";
+        trebleEq.frequency.value = 8000;
+
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.ratio.value = 4.5;
+
+        const rev = audioCtx.createConvolver();
+        rev.buffer = makeImpulse(audioCtx, 1.6, 2.4);
+        const revSend = audioCtx.createGain();
+
+        const delay = audioCtx.createDelay(1.2);
+        const fbGain = audioCtx.createGain();
+        const delaySend = audioCtx.createGain();
+
+        const limiter = audioCtx.createDynamicsCompressor();
+        limiter.ratio.value = 20;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.05;
+
+        const masterGain = audioCtx.createGain();
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+
+        inputGain.connect(bypassGain);
+        bypassGain.connect(masterGain);
+
+        inputGain.connect(hpf);
+        hpf.connect(bassEq);
+        bassEq.connect(midEq);
+        midEq.connect(trebleEq);
+        trebleEq.connect(comp);
+
+        comp.connect(wetGain);
+        comp.connect(revSend);
+        revSend.connect(rev);
+        rev.connect(wetGain);
+
+        comp.connect(delaySend);
+        delaySend.connect(delay);
+        delay.connect(fbGain);
+        fbGain.connect(delay);
+        delay.connect(wetGain);
+
+        wetGain.connect(limiter);
+        limiter.connect(masterGain);
+
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+
+        dspNodes = {
+          inputGain, bypassGain, wetGain, hpf, bassEq, midEq, trebleEq,
+          comp, revSend, delay, fbGain, delaySend, limiter, masterGain, analyser
+        };
+
+        syncDspNodes();
+        startVis(analyser);
+        return dspNodes;
+      }
+
+      function syncDspNodes() {
+        if (!dspNodes || !audioCtx) return;
+        const p = getDspParams();
+        const now = audioCtx.currentTime;
+        const bypass = compareModeSelect.value === "original";
+        const muteForMic = isRecordingMic && !liveMonitorToggle.checked;
+        const voiceBoost = clearVoiceToggle.checked ? 2.0 : 0;
+
+        dspNodes.inputGain.gain.setTargetAtTime(Math.min(2.5, p.micGain), now, 0.02);
+        dspNodes.bypassGain.gain.setTargetAtTime(bypass ? 1 : 0, now, 0.02);
+        dspNodes.wetGain.gain.setTargetAtTime(bypass ? 0 : Math.max(0.15, p.wetDry), now, 0.02);
+
+        dspNodes.hpf.frequency.setTargetAtTime(Math.max(p.noiseSupp, clearVoiceToggle.checked ? 95 : 20), now, 0.02);
+        dspNodes.bassEq.gain.setTargetAtTime(p.bass, now, 0.02);
+        dspNodes.midEq.gain.setTargetAtTime(Math.min(14, p.mid + voiceBoost), now, 0.02);
+        dspNodes.trebleEq.gain.setTargetAtTime(p.treble, now, 0.02);
+
+        dspNodes.comp.threshold.setTargetAtTime(p.compThresh, now, 0.02);
+        dspNodes.limiter.threshold.setTargetAtTime(p.limiterThresh, now, 0.02);
+
+        dspNodes.revSend.gain.setTargetAtTime(p.reverb * 0.7, now, 0.02);
+        dspNodes.delay.delayTime.setTargetAtTime(p.echo, now, 0.02);
+        dspNodes.delaySend.gain.setTargetAtTime(p.echo > 0.01 ? p.wetDry * 0.55 : 0, now, 0.02);
+        dspNodes.fbGain.gain.setTargetAtTime(Math.min(0.7, p.feedback), now, 0.02);
+
+        dspNodes.masterGain.gain.setTargetAtTime(muteForMic ? 0 : p.outputVol, now, 0.02);
+      }
+
+      Object.values(ranges).forEach((el) => {
+        el.addEventListener("input", () => {
+          syncLabels();
+          syncDspNodes();
+        });
+      });
+
+      compareModeSelect.addEventListener("change", syncDspNodes);
+      liveMonitorToggle.addEventListener("change", syncDspNodes);
+      clearVoiceToggle.addEventListener("change", syncDspNodes);
+
+      soundPresetSelect.addEventListener("change", () => {
+        const presets = {
+          mahfil_hall_sound: { micGain: 1.2, bass: 4.5, mid: 3.0, treble: 2.5, noiseSupp: 90, compThresh: -20, limiterThresh: -1.5, reverb: 48, echo: 0.28, feedback: 28, wetDry: 52 },
+          international_conference_pa: { micGain: 1.25, bass: 2.5, mid: 4.5, treble: 3.5, noiseSupp: 110, compThresh: -22, limiterThresh: -1.0, reverb: 24, echo: 0.14, feedback: 16, wetDry: 40 },
+          indoor_broadcast: { micGain: 1.2, bass: 3.5, mid: 3.0, treble: 2.5, noiseSupp: 95, compThresh: -20, limiterThresh: -1.5, reverb: 25, echo: 0.18, feedback: 22, wetDry: 45 },
+          flat_clean: { micGain: 1.0, bass: 0, mid: 0, treble: 0, noiseSupp: 25, compThresh: -12, limiterThresh: -0.5, reverb: 0, echo: 0, feedback: 0, wetDry: 0 }
+        };
+        const cfg = presets[soundPresetSelect.value];
+        if (!cfg) return;
+        Object.keys(cfg).forEach((k) => { if (ranges[k]) ranges[k].value = cfg[k]; });
+        syncLabels();
+        syncDspNodes();
+      });
+
+      syncLabels();
+
+      function startVis(analyser) {
+        if (visRaf) cancelAnimationFrame(visRaf);
+        const freq = new Uint8Array(analyser.frequencyBinCount);
+        const wave = new Uint8Array(analyser.frequencyBinCount);
+
+        const draw = () => {
+          analyser.getByteFrequencyData(freq);
+          analyser.getByteTimeDomainData(wave);
+          const w = visCanvas.width;
+          const h = visCanvas.height;
+          visCtx.fillStyle = "#050814";
+          visCtx.fillRect(0, 0, w, h);
+
+          const bars = 48;
+          const bw = w / bars;
+          for (let i = 0; i < bars; i++) {
+            const val = freq[Math.floor((i / bars) * freq.length)] / 255;
+            const bh = val * (h * 0.78);
+            visCtx.fillStyle = `rgba(159, 103, 255, ${0.35 + val * 0.65})`;
+            visCtx.fillRect(i * bw + 2, h - bh, Math.max(2, bw - 4), bh);
+          }
+
+          visCtx.strokeStyle = "#22d3ee";
+          visCtx.lineWidth = 2;
+          visCtx.beginPath();
+          for (let i = 0; i < wave.length; i++) {
+            const x = (i / (wave.length - 1)) * w;
+            const y = (wave[i] / 255) * h;
+            if (i === 0) visCtx.moveTo(x, y);
+            else visCtx.lineTo(x, y);
+          }
+          visCtx.stroke();
+          visRaf = requestAnimationFrame(draw);
+        };
+        visRaf = requestAnimationFrame(draw);
+      }
+
+      function stopPlaybackSource() {
+        if (bufferSrc) {
+          try { bufferSrc.stop(); } catch (_) {}
+          bufferSrc.disconnect();
+          bufferSrc = null;
+        }
+      }
+
+      async function loadBlobToAudioBuffer(blob, name) {
+        showAlert(soundAlertBox, "");
+        soundStatusText.textContent = `${name} ডিকোড করা হচ্ছে...`;
+        const ab = await blob.arrayBuffer();
+        ensureAudioGraph();
+        audioBuffer = await audioCtx.decodeAudioData(ab.slice(0));
+        stopPlaybackSource();
+        pausedOffset = 0;
+        isPlaying = false;
+        soundStatusText.textContent = `${name} প্রস্তুত (${formatHMS(audioBuffer.duration)})।`;
+      }
+
+      soundFileInput.addEventListener("change", async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          await loadBlobToAudioBuffer(f, f.name);
+        } catch (err) {
+          showAlert(soundAlertBox, `অডিও লোড করা যায়নি: ${err.message}`, "error");
+        }
+      });
+
+      const micRecordBtn = document.getElementById("micRecordBtn");
+      const micStopBtn = document.getElementById("micStopBtn");
+
+      micRecordBtn.addEventListener("click", async () => {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("এই ব্রাউজারে মাইক্রোফোন সমর্থিত নয়।");
+          }
+          stopPlaybackSource();
+          isPlaying = false;
+          pausedOffset = 0;
+          showAlert(soundAlertBox, "");
+
+          if (!recStream || recStream.getAudioTracks().every((t) => t.readyState === "ended")) {
+            recStream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+              }
+            });
+          }
+
+          isRecordingMic = true;
+          const nodes = ensureAudioGraph();
+          const micSrc = audioCtx.createMediaStreamSource(recStream);
+          micSrc.connect(nodes.inputGain);
+
+          const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+          recChunks = [];
+          recObj = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
+
+          recObj.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+          };
+
+          recObj.onstop = async () => {
+            clearInterval(recTimerInterval);
+            isRecordingMic = false;
+            syncDspNodes();
+            recTimerClock.classList.remove("recording");
+            const blob = new Blob(recChunks, { type: recObj.mimeType || "audio/webm" });
+            await loadBlobToAudioBuffer(blob, "Mic Recording");
+          };
+
+          recObj.start(250);
+          recStartMs = Date.now();
+          recTimerClock.textContent = "00:00:00";
+          recTimerClock.classList.add("recording");
+          clearInterval(recTimerInterval);
+          recTimerInterval = setInterval(() => {
+            recTimerClock.textContent = formatHMS((Date.now() - recStartMs) / 1000);
+          }, 250);
+
+          micRecordBtn.disabled = true;
+          micStopBtn.disabled = false;
+          soundStatusText.textContent = "🎙️ রেকর্ডিং চলছে...";
+        } catch (err) {
+          isRecordingMic = false;
+          syncDspNodes();
+          const msg = err.name === "NotAllowedError" || err.name === "PermissionDeniedError"
+            ? "মাইক্রোফোন পারমিশন অনুমতি দেওয়া হয়নি। ব্রাউজার সেটিংস থেকে Microphone Allow করুন।"
+            : `মাইক্রোফোন ত্রুটি: ${err.message}`;
+          showAlert(soundAlertBox, msg, "error");
+        }
+      });
+
+      micStopBtn.addEventListener("click", () => {
+        if (recObj && recObj.state !== "inactive") recObj.stop();
+        micRecordBtn.disabled = false;
+        micStopBtn.disabled = true;
+      });
+
+      document.getElementById("soundPlayBtn").addEventListener("click", () => {
+        if (!audioBuffer) { showAlert(soundAlertBox, "আগে রেকর্ড করুন বা অডিও ফাইল আপলোড করুন।", "warn"); return; }
+        const nodes = ensureAudioGraph();
+        stopPlaybackSource();
+        const src = audioCtx.createBufferSource();
+        src.buffer = audioBuffer;
+        src.connect(nodes.inputGain);
+        const offset = pausedOffset % audioBuffer.duration;
+        src.start(0, offset);
+        startedAt = audioCtx.currentTime - offset;
+        isPlaying = true;
+        bufferSrc = src;
+
+        src.onended = () => {
+          if (isPlaying) {
+            isPlaying = false;
+            pausedOffset = 0;
+            soundStatusText.textContent = "প্লেব্যাক শেষ হয়েছে।";
+          }
+        };
+        soundStatusText.textContent = `প্লে চলছে (${compareModeSelect.value === "original" ? "Original" : "Processed"})...`;
+      });
+
+      document.getElementById("soundPauseBtn").addEventListener("click", () => {
+        if (isPlaying && audioCtx) {
+          pausedOffset = Math.max(0, audioCtx.currentTime - startedAt);
+          stopPlaybackSource();
+          isPlaying = false;
+          soundStatusText.textContent = `বিরতি: ${formatHMS(pausedOffset)}`;
+        }
+      });
+
+      document.getElementById("soundStopBtn").addEventListener("click", () => {
+        stopPlaybackSource();
+        pausedOffset = 0;
+        isPlaying = false;
+        soundStatusText.textContent = "প্লেব্যাক বন্ধ করা হয়েছে।";
+      });
+
+      async function renderOfflineDspBuffer(srcBuf) {
+        const p = getDspParams();
+        const voiceBoost = clearVoiceToggle.checked ? 2.0 : 0;
+        const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const off = new Offline(Math.min(2, srcBuf.numberOfChannels), srcBuf.length, srcBuf.sampleRate);
+
+        const src = off.createBufferSource();
+        src.buffer = srcBuf;
+
+        const inG = off.createGain(); inG.gain.value = Math.min(2.5, p.micGain);
+        const hpf = off.createBiquadFilter(); hpf.type = "highpass"; hpf.frequency.value = Math.max(p.noiseSupp, clearVoiceToggle.checked ? 95 : 20);
+        const bass = off.createBiquadFilter(); bass.type = "lowshelf"; bass.frequency.value = 120; bass.gain.value = p.bass;
+        const mid = off.createBiquadFilter(); mid.type = "peaking"; mid.frequency.value = 1800; mid.Q.value = 1.3; mid.gain.value = Math.min(14, p.mid + voiceBoost);
+        const treb = off.createBiquadFilter(); treb.type = "highshelf"; treb.frequency.value = 8000; treb.gain.value = p.treble;
+        const comp = off.createDynamicsCompressor(); comp.threshold.value = p.compThresh; comp.ratio.value = 4.5;
+        const wet = off.createGain(); wet.gain.value = Math.max(0.15, p.wetDry);
+        const rev = off.createConvolver(); rev.buffer = makeImpulse(off, 1.6, 2.4);
+        const revG = off.createGain(); revG.gain.value = p.reverb * 0.7;
+        const del = off.createDelay(1.2); del.delayTime.value = p.echo;
+        const delG = off.createGain(); delG.gain.value = p.echo > 0.01 ? p.wetDry * 0.55 : 0;
+        const fbG = off.createGain(); fbG.gain.value = Math.min(0.7, p.feedback);
+        const lim = off.createDynamicsCompressor(); lim.threshold.value = p.limiterThresh; lim.ratio.value = 20;
+        const outG = off.createGain(); outG.gain.value = p.outputVol;
+
+        src.connect(inG);
+        inG.connect(hpf); hpf.connect(bass); bass.connect(mid); mid.connect(treb); treb.connect(comp);
+        comp.connect(wet);
+        comp.connect(revG); revG.connect(rev); rev.connect(wet);
+        comp.connect(delG); delG.connect(del); del.connect(fbG); fbG.connect(del); del.connect(wet);
+        wet.connect(lim); lim.connect(outG); outG.connect(off.destination);
+
+        src.start(0);
+        return off.startRendering();
+      }
+
+      function encodeWavBlob(buf) {
+        const numCh = buf.numberOfChannels;
+        const sampleRate = buf.sampleRate;
+        const length = buf.length;
+        const blockAlign = numCh * 2;
+        const dataSize = length * blockAlign;
+        const arrayBuf = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(arrayBuf);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numCh, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * blockAlign, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, dataSize, true);
+
+        let offset = 44;
+        const chans = [];
+        for (let c = 0; c < numCh; c++) chans.push(buf.getChannelData(c));
+        for (let i = 0; i < length; i++) {
+          for (let c = 0; c < numCh; c++) {
+            const s = Math.max(-1, Math.min(1, chans[c][i]));
+            view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+            offset += 2;
+          }
+        }
+        return new Blob([arrayBuf], { type: "audio/wav" });
+      }
+
+      async function encodeMp3BlockBased(buf, kbps, onProgress) {
+        if (!window.lamejs || !window.lamejs.Mp3Encoder) {
+          throw new Error("lamejs MP3 encoder লোড হয়নি।");
+        }
+        const ch = Math.min(2, buf.numberOfChannels);
+        const enc = new window.lamejs.Mp3Encoder(ch, buf.sampleRate, kbps);
+        const pcmBlock = 1152 * 16;
+        const parts = [];
+        const leftFull = buf.getChannelData(0);
+        const rightFull = ch > 1 ? buf.getChannelData(1) : leftFull;
+
+        const convertSlice = (arr, start, end) => {
+          const out = new Int16Array(end - start);
+          for (let j = 0; j < out.length; j++) {
+            const s = Math.max(-1, Math.min(1, arr[start + j]));
+            out[j] = s < 0 ? s * 0x8000 : s * 0x7fff;
+          }
+          return out;
+        };
+
+        for (let pos = 0; pos < leftFull.length; pos += pcmBlock) {
+          const end = Math.min(leftFull.length, pos + pcmBlock);
+          const lSlice = convertSlice(leftFull, pos, end);
+          const rSlice = ch > 1 ? convertSlice(rightFull, pos, end) : lSlice;
+
+          for (let sub = 0; sub < lSlice.length; sub += 1152) {
+            const lSub = lSlice.subarray(sub, sub + 1152);
+            const rSub = rSlice.subarray(sub, sub + 1152);
+            const mp3Buf = ch > 1 ? enc.encodeBuffer(lSub, rSub) : enc.encodeBuffer(lSub);
+            if (mp3Buf && mp3Buf.length > 0) parts.push(new Uint8Array(mp3Buf));
+          }
+
+          if (onProgress) onProgress(Math.min(98, 50 + Math.round((pos / leftFull.length) * 48)));
+          await new Promise((r) => setTimeout(r, 0));
+        }
+
+        const tail = enc.flush();
+        if (tail && tail.length > 0) parts.push(new Uint8Array(tail));
+        return new Blob(parts, { type: "audio/mpeg" });
+      }
+
+      document.getElementById("exportMp3Btn").addEventListener("click", async () => {
+        if (!audioBuffer) { showAlert(soundAlertBox, "MP3 এক্সপোর্ট করতে আগে রেকর্ড বা অডিও আপলোড করুন।", "warn"); return; }
+        showAlert(soundAlertBox, "");
+        soundProgressBar.style.width = "15%";
+        soundStatusText.textContent = "DSP প্রসেসিং চলছে...";
+
+        try {
+          const rendered = await renderOfflineDspBuffer(audioBuffer);
+          soundProgressBar.style.width = "50%";
+          soundStatusText.textContent = "Block-based MP3 এনকোডিং চলছে...";
+
+          const kbps = Number(mp3BitrateSelect.value) || 128;
+          const mp3Blob = await encodeMp3BlockBased(rendered, kbps, (pct) => {
+            soundProgressBar.style.width = `${pct}%`;
+          });
+          const url = URL.createObjectURL(mp3Blob);
+          soundProgressBar.style.width = "100%";
+          soundStatusText.textContent = `MP3 প্রস্তুত (${formatHMS(rendered.duration)})।`;
+          soundDownloadArea.innerHTML = `
+            <div class="alert alert-info">
+              <strong>MP3 Ready (${formatHMS(rendered.duration)}):</strong><br/>
+              <audio src="${url}" controls style="width:100%; margin-top:8px;"></audio>
+              <div style="margin-top:8px;"><a href="${url}" download="nivora-pa-sound.mp3" class="btn btn-primary">⬇️ ডাউনলোড MP3</a></div>
+            </div>
+          `;
+        } catch (err) {
+          soundProgressBar.style.width = "0%";
+          showAlert(soundAlertBox, `MP3 এক্সপোর্ট ত্রুটি (অতি দীর্ঘ ফাইলে ব্রাউজার RAM সীমাবদ্ধতা থাকতে পারে): ${err.message}`, "error");
+        }
+      });
+
+      document.getElementById("exportWavBtn").addEventListener("click", async () => {
+        if (!audioBuffer) { showAlert(soundAlertBox, "WAV এক্সপোর্ট করতে আগে রেকর্ড বা অডিও আপলোড করুন।", "warn"); return; }
+        showAlert(soundAlertBox, "");
+        soundProgressBar.style.width = "25%";
+        soundStatusText.textContent = "WAV প্রসেসিং চলছে...";
+        try {
+          const rendered = await renderOfflineDspBuffer(audioBuffer);
+          const wavBlob = encodeWavBlob(rendered);
+          const url = URL.createObjectURL(wavBlob);
+          soundProgressBar.style.width = "100%";
+          soundStatusText.textContent = `WAV প্রস্তুত (${formatHMS(rendered.duration)})।`;
+          soundDownloadArea.innerHTML = `
+            <div class="alert alert-info">
+              <strong>WAV Ready (${formatHMS(rendered.duration)}):</strong><br/>
+              <audio src="${url}" controls style="width:100%; margin-top:8px;"></audio>
+              <div style="margin-top:8px;"><a href="${url}" download="nivora-pa-sound.wav" class="btn btn-primary">⬇️ ডাউনলোড WAV</a></div>
+            </div>
+          `;
+        } catch (err) {
+          soundProgressBar.style.width = "0%";
+          showAlert(soundAlertBox, `WAV এক্সপোর্ট ত্রুটি: ${err.message}`, "error");
+        }
+      });
+
+      // 4. TEXT-TO-VOICE STUDIO (/api/tts + WAV + MP3)
+      const ttsInputLangSelect = document.getElementById("ttsInputLangSelect");
+      const ttsVoiceModeSelect = document.getElementById("ttsVoiceModeSelect");
+      const ttsTextInput = document.getElementById("ttsTextInput");
+      const ttsSpeedRange = document.getElementById("ttsSpeedRange");
+      const ttsVolRange = document.getElementById("ttsVolRange");
+      const ttsSpeedVal = document.getElementById("ttsSpeedVal");
+      const ttsVolVal = document.getElementById("ttsVolVal");
+      const voicePreviewBtn = document.getElementById("voicePreviewBtn");
+      const voiceWavDownloadLink = document.getElementById("voiceWavDownloadLink");
+      const voiceMp3DownloadBtn = document.getElementById("voiceMp3DownloadBtn");
+      const voiceStatusText = document.getElementById("voiceStatusText");
+      const voiceAlertBox = document.getElementById("voiceAlertBox");
+      const voiceAudioPlayer = document.getElementById("voiceAudioPlayer");
+
+      let generatedTtsBlob = null;
+
+      ttsSpeedRange.addEventListener("input", () => {
+        ttsSpeedVal.textContent = `${Number(ttsSpeedRange.value).toFixed(2)}x`;
+        voiceAudioPlayer.playbackRate = Number(ttsSpeedRange.value);
+      });
+
+      ttsVolRange.addEventListener("input", () => {
+        ttsVolVal.textContent = `${Number(ttsVolRange.value).toFixed(2)}x`;
+        voiceAudioPlayer.volume = Math.max(0, Math.min(1, Number(ttsVolRange.value)));
+      });
+
+      document.getElementById("voiceGenerateBtn").addEventListener("click", async () => {
+        const text = ttsTextInput.value.trim();
+        if (!text) { showAlert(voiceAlertBox, "আগে টেক্সট লিখুন।", "warn"); return; }
+        showAlert(voiceAlertBox, "");
+        voiceStatusText.textContent = "/api/tts থেকে ভয়েস তৈরি হচ্ছে...";
+        voicePreviewBtn.disabled = true;
+        voiceMp3DownloadBtn.disabled = true;
+        voiceWavDownloadLink.style.display = "none";
+
+        try {
+          const res = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: text.slice(0, 3800),
+              language: ttsInputLangSelect.value,
+              mode: ttsVoiceModeSelect.value,
+              speed: Number(ttsSpeedRange.value),
+              voiceStyle: "natural"
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+          const binary = atob(data.audioBase64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          const mime = data.mimeType || "audio/wav";
+          generatedTtsBlob = new Blob([bytes], { type: mime });
+          const blobUrl = URL.createObjectURL(generatedTtsBlob);
+
+          voiceAudioPlayer.src = blobUrl;
+          voiceAudioPlayer.style.display = "block";
+          voiceAudioPlayer.playbackRate = Number(ttsSpeedRange.value);
+          voiceAudioPlayer.volume = Math.max(0, Math.min(1, Number(ttsVolRange.value)));
+
+          voiceWavDownloadLink.href = blobUrl;
+          voiceWavDownloadLink.download = "nivora-tts-voice.wav";
+          voiceWavDownloadLink.style.display = "inline-flex";
+
+          voicePreviewBtn.disabled = false;
+          voiceMp3DownloadBtn.disabled = false;
+          voiceStatusText.textContent = "ভয়েস তৈরি সম্পন্ন।";
+        } catch (err) {
+          voiceStatusText.textContent = "ভয়েস তৈরি ব্যর্থ হয়েছে।";
+          showAlert(voiceAlertBox, err.message, "error");
+        }
+      });
+
+      voicePreviewBtn.addEventListener("click", async () => {
+        if (!voiceAudioPlayer.src) return;
+        try { await voiceAudioPlayer.play(); } catch (err) {
+          showAlert(voiceAlertBox, `প্লে করতে সমস্যা: ${err.message}`, "error");
+        }
+      });
+
+      voiceMp3DownloadBtn.addEventListener("click", async () => {
+        if (!generatedTtsBlob) return;
+        try {
+          voiceStatusText.textContent = "TTS অডিও MP3-তে রূপান্তর হচ্ছে...";
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          const tmpCtx = new Ctx();
+          const ab = await generatedTtsBlob.arrayBuffer();
+          const decoded = await tmpCtx.decodeAudioData(ab);
+          const mp3Blob = await encodeMp3BlockBased(decoded, 128);
+          await tmpCtx.close();
+          const url = URL.createObjectURL(mp3Blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "nivora-tts-voice.mp3";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          voiceStatusText.textContent = "TTS MP3 ডাউনলোড প্রস্তুত।";
+        } catch (err) {
+          showAlert(voiceAlertBox, `TTS MP3 রূপান্তর ত্রুটি: ${err.message}`, "error");
+        }
+      });
+
+      // 5. SUBTITLE & TRANSLATION (/api/ai)
+      const sourceTranscriptInput = document.getElementById("sourceTranscriptInput");
+      const targetLangSelect = document.getElementById("targetLangSelect");
+      const subtitleOutputBox = document.getElementById("subtitleOutputBox");
+      const aiStatusText = document.getElementById("aiStatusText");
+      const aiAlertBox = document.getElementById("aiAlertBox");
+
+      function srtTime(sec) {
+        const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+        const s = String(Math.floor(sec % 60)).padStart(2, "0");
+        const ms = String(Math.floor((sec % 1) * 1000)).padStart(3, "0");
+        return `${h}:${m}:${s},${ms}`;
+      }
+
+      document.getElementById("formatSubtitlesBtn").addEventListener("click", () => {
+        const raw = sourceTranscriptInput.value.trim();
+        if (!raw) { showAlert(aiAlertBox, "টেক্সট লিখুন।", "warn"); return; }
+        showAlert(aiAlertBox, "");
+        const lines = raw.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+        let cur = 0;
+        subtitleOutputBox.textContent = lines.map((line, i) => {
+          const d = Math.max(2.5, Math.min(8, line.length * 0.08));
+          const block = `${i + 1}\n${srtTime(cur)} --> ${srtTime(cur + d)}\n${line}`;
+          cur += d + 0.3;
+          return block;
+        }).join("\n\n");
+        aiStatusText.textContent = "SRT সাবটাইটেল তৈরি হয়েছে।";
+      });
+
+      document.getElementById("translateTextBtn").addEventListener("click", async () => {
+        const text = sourceTranscriptInput.value.trim();
+        if (!text) { showAlert(aiAlertBox, "অনুবাদের জন্য টেক্সট লিখুন।", "warn"); return; }
+        showAlert(aiAlertBox, "");
+        aiStatusText.textContent = "অনুবাদ হচ্ছে...";
+        try {
+          const res = await fetch("/api/ai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: `Translate accurately into ${targetLangSelect.value}, keeping line breaks:\n\n${text}`
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          subtitleOutputBox.textContent = data.reply || "";
+          aiStatusText.textContent = "অনুবাদ সম্পন্ন।";
+        } catch (err) {
+          showAlert(aiAlertBox, err.message, "error");
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
